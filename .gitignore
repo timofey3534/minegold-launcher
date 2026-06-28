@@ -1,0 +1,28 @@
+# Build outputs
+bin/
+obj/
+publish/
+
+# Visual Studio
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docobj
+UpgradeLog.htm
+
+# NuGet
+*.nupkg
+packages/
+*.lock.json
+
+# Rider
+.idea/
+
+# OS
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# Claude Code session data
+.claude/settings.local.json

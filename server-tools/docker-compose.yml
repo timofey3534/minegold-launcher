@@ -1,0 +1,31 @@
+services:
+
+  # Раздаёт моды и манифесты клиентам
+  nginx:
+    image: nginx:alpine
+    container_name: minegold-cdn
+    restart: unless-stopped
+    ports:
+      - "13377:80"
+    volumes:
+      - mods_data:/usr/share/nginx/html:ro
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - updater
+
+  # Раз в сутки качает моды с Modrinth и обновляет манифесты
+  updater:
+    build: .
+    container_name: minegold-updater
+    restart: unless-stopped
+    environment:
+      - CRON_SCHEDULE=0 3 * * *   # каждый день в 03:00 UTC
+    volumes:
+      - mods_data:/data
+    # Запускаем сразу при старте, потом по расписанию
+    command: >
+      sh -c "python3 /app/mod-updater.py && crond -f -l 8"
+
+volumes:
+  mods_data:
+    driver: local
