@@ -351,26 +351,24 @@
 
                                     <!-- MODDED content -->
                                     <StackPanel x:Name="ModdedContent">
+                                        <StackPanel.RenderTransform><TranslateTransform x:Name="ModdedSlide" X="0"/></StackPanel.RenderTransform>
                                         <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
                                             <Border Background="#1E1600" BorderBrush="#2E2200" BorderThickness="1"
                                                     CornerRadius="4" Padding="7,2" Margin="0,0,8,0">
                                                 <TextBlock Text="FORGE 1.20.1" FontSize="9" FontWeight="Bold"
                                                            Foreground="#A87010" FontFamily="Segoe UI"/>
                                             </Border>
-                                            <TextBlock Text="119 модов · ~350 МБ"
-                                                       FontSize="9" Foreground="{StaticResource TextDimBrush}"
-                                                       VerticalAlignment="Center"/>
+                                            <TextBlock Text="119 модов · ~350 МБ" FontSize="9"
+                                                       Foreground="{StaticResource TextDimBrush}" VerticalAlignment="Center"/>
                                         </StackPanel>
                                         <WrapPanel Margin="0,0,0,10">
-                                            <Border Style="{StaticResource ModChip}"><TextBlock Text="Create"/></Border>
-                                            <Border Style="{StaticResource ModChip}"><TextBlock Text="TaCZ"/></Border>
-                                            <Border Style="{StaticResource ModChip}"><TextBlock Text="Mekanism"/></Border>
-                                            <Border Style="{StaticResource ModChip}"><TextBlock Text="The Hordes"/></Border>
-                                            <Border Style="{StaticResource ModChip}"><TextBlock Text="Steam Rails"/></Border>
-                                            <Border Style="{StaticResource ModChip}"><TextBlock Text="Zombie Survival"/></Border>
-                                            <Border Style="{StaticResource ModChip}" Background="#0A0B10">
-                                                <TextBlock Text="+113" Foreground="{StaticResource TextDimBrush}"/>
-                                            </Border>
+                                            <Border Style="{StaticResource ModChip}"><TextBlock Text="Create"         FontSize="9" Foreground="#454A62" FontFamily="Segoe UI"/></Border>
+                                            <Border Style="{StaticResource ModChip}"><TextBlock Text="TaCZ"           FontSize="9" Foreground="#454A62" FontFamily="Segoe UI"/></Border>
+                                            <Border Style="{StaticResource ModChip}"><TextBlock Text="Mekanism"       FontSize="9" Foreground="#454A62" FontFamily="Segoe UI"/></Border>
+                                            <Border Style="{StaticResource ModChip}"><TextBlock Text="The Hordes"     FontSize="9" Foreground="#454A62" FontFamily="Segoe UI"/></Border>
+                                            <Border Style="{StaticResource ModChip}"><TextBlock Text="Steam Rails"    FontSize="9" Foreground="#454A62" FontFamily="Segoe UI"/></Border>
+                                            <Border Style="{StaticResource ModChip}"><TextBlock Text="Zombie Survival" FontSize="9" Foreground="#454A62" FontFamily="Segoe UI"/></Border>
+                                            <Border Style="{StaticResource ModChip}"><TextBlock Text="+113"           FontSize="9" Foreground="#2A2E40" FontFamily="Segoe UI"/></Border>
                                         </WrapPanel>
                                         <TextBlock Text="Зомби-апокалипсис, индустрия, выживание и декор. Моды синхронизируются с CDN-сервера автоматически перед каждым запуском."
                                                    FontSize="11" Foreground="{StaticResource TextMutedBrush}"
@@ -378,28 +376,28 @@
                                         <Button x:Name="ModdedPlayBtn" Style="{StaticResource GoldPlayButton}"
                                                 Click="ModdedPlay_Click" IsEnabled="False">
                                             <StackPanel Orientation="Horizontal">
-                                                <TextBlock Text="▶" FontSize="11" Margin="0,0,7,0" VerticalAlignment="Center"/>
-                                                <TextBlock Text="Играть Modded" FontSize="12" FontWeight="Medium" VerticalAlignment="Center"/>
+                                                <TextBlock Text="▶" FontSize="11" Margin="0,0,7,0" VerticalAlignment="Center" Foreground="#1A0F00"/>
+                                                <TextBlock Text="Играть Modded" FontSize="12" FontWeight="Medium" VerticalAlignment="Center" Foreground="#1A0F00"/>
                                             </StackPanel>
                                         </Button>
                                     </StackPanel>
 
                                     <!-- VANILLA content -->
                                     <StackPanel x:Name="VanillaContent" Visibility="Collapsed">
+                                        <StackPanel.RenderTransform><TranslateTransform x:Name="VanillaSlide" X="0"/></StackPanel.RenderTransform>
                                         <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
                                             <Border Background="#0A1220" BorderBrush="#142040" BorderThickness="1"
                                                     CornerRadius="4" Padding="7,2" Margin="0,0,8,0">
                                                 <TextBlock Text="FABRIC 26.1.2" FontSize="9" FontWeight="Bold"
                                                            Foreground="#3068A8" FontFamily="Segoe UI"/>
                                             </Border>
-                                            <TextBlock Text="3 мода · ~40 МБ"
-                                                       FontSize="9" Foreground="{StaticResource TextDimBrush}"
-                                                       VerticalAlignment="Center"/>
+                                            <TextBlock Text="3 мода · ~40 МБ" FontSize="9"
+                                                       Foreground="{StaticResource TextDimBrush}" VerticalAlignment="Center"/>
                                         </StackPanel>
                                         <WrapPanel Margin="0,0,0,10">
-                                            <Border Style="{StaticResource ModChip}"><TextBlock Text="Sodium"/></Border>
-                                            <Border Style="{StaticResource ModChip}"><TextBlock Text="Iris Shaders"/></Border>
-                                            <Border Style="{StaticResource ModChip}"><TextBlock Text="Fabric API"/></Border>
+                                            <Border Style="{StaticResource ModChip}"><TextBlock Text="Sodium"      FontSize="9" Foreground="#454A62" FontFamily="Segoe UI"/></Border>
+                                            <Border Style="{StaticResource ModChip}"><TextBlock Text="Iris Shaders" FontSize="9" Foreground="#454A62" FontFamily="Segoe UI"/></Border>
+                                            <Border Style="{StaticResource ModChip}"><TextBlock Text="Fabric API"  FontSize="9" Foreground="#454A62" FontFamily="Segoe UI"/></Border>
                                         </WrapPanel>
                                         <TextBlock Text="Оптимизированный клиент. FPS-буст от Sodium, шейдеры через Iris. Лёгкий и быстрый запуск."
                                                    FontSize="11" Foreground="{StaticResource TextMutedBrush}"
@@ -408,8 +406,8 @@
                                             <Button x:Name="VanillaPlayBtn" Style="{StaticResource BluePlayButton}"
                                                     Click="VanillaPlay_Click" IsEnabled="False">
                                                 <StackPanel Orientation="Horizontal">
-                                                    <TextBlock Text="▶" FontSize="11" Margin="0,0,7,0" VerticalAlignment="Center"/>
-                                                    <TextBlock Text="Играть Vanilla" FontSize="12" FontWeight="Medium" VerticalAlignment="Center"/>
+                                                    <TextBlock Text="▶" FontSize="11" Margin="0,0,7,0" VerticalAlignment="Center" Foreground="{StaticResource BlueTextBrush}"/>
+                                                    <TextBlock Text="Играть Vanilla" FontSize="12" FontWeight="Medium" VerticalAlignment="Center" Foreground="{StaticResource BlueTextBrush}"/>
                                                 </StackPanel>
                                             </Button>
                                             <Button Style="{StaticResource BlueOutlineButton}"
@@ -505,7 +503,7 @@
                     <TextBlock x:Name="SyncCountLabel" Grid.Column="3" FontSize="11"
                                Foreground="{StaticResource TextDimBrush}"
                                VerticalAlignment="Center" Margin="0,0,14,0" Visibility="Collapsed"/>
-                    <TextBlock Grid.Column="4" Text="v1.0.1" FontSize="10"
+                    <TextBlock Grid.Column="4" Text="v1.0.2" FontSize="10"
                                Foreground="#252932" VerticalAlignment="Center"/>
                 </Grid>
             </Border>

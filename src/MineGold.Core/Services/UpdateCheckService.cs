@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
@@ -7,7 +8,7 @@ public record UpdateInfo(string Version, string DownloadUrl, string Changelog);
 
 public class UpdateCheckService
 {
-    public const string CurrentVersion = "1.0.1";
+    public const string CurrentVersion = "1.0.2";
 
     private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(8) };
     private static readonly JsonSerializerOptions JsonOpts = new() { PropertyNameCaseInsensitive = true };
@@ -29,6 +30,59 @@ public class UpdateCheckService
         {
             return null;
         }
+    }
+
+    /// <summary>
+    /// Скачивает новый exe во временную папку, запускает bat-скрипт который
+    /// ждёт завершения текущего процесса, заменяет exe и перезапускает лаунчер.
+    /// После вызова приложение должно закрыться.
+    /// </summary>
+    public async Task ApplyUpdateAsync(string downloadUrl, IProgress<int>? progress = null)
+    {
+        var currentExe = Process.GetCurrentProcess().MainModule!.FileName;
+        var tempExe    = Path.Combine(Path.GetTempPath(), "MineGoldLauncher_update.exe");
+        var batPath    = Path.Combine(Path.GetTempPath(), "mg_update.bat");
+
+        // Скачиваем с прогрессом
+        using var http = new HttpClient();
+        using var response = await http.GetAsync(downloadUrl, HttpCompletionOption.ResponseHeadersRead);
+        response.EnsureSuccessStatusCode();
+
+        var total = response.Content.Headers.ContentLength ?? -1L;
+        await using var src  = await response.Content.ReadAsStreamAsync();
+        await using var dest = File.Create(tempExe);
+
+        var buffer = new byte[81920];
+        long downloaded = 0;
+        int read;
+        while ((read = await src.ReadAsync(buffer)) > 0)
+        {
+            await dest.WriteAsync(buffer.AsMemory(0, read));
+            downloaded += read;
+            if (total > 0)
+                progress?.Report((int)(downloaded * 100 / total));
+        }
+
+        dest.Close();
+
+        // Bat-скрипт: ждёт 2 сек (чтобы текущий процесс успел закрыться),
+        // заменяет exe, перезапускает лаунчер, самоудаляется
+        var bat = $"""
+            @echo off
+            timeout /t 2 /nobreak >nul
+            move /y "{tempExe}" "{currentExe}"
+            start "" "{currentExe}"
+            del "%~f0"
+            """;
+
+        await File.WriteAllTextAsync(batPath, bat);
+
+        Process.Start(new ProcessStartInfo("cmd.exe", $"/c \"{batPath}\"")
+        {
+            UseShellExecute  = true,
+            WindowStyle      = ProcessWindowStyle.Hidden,
+            CreateNoWindow   = true,
+        });
     }
 
     private static bool IsNewer(string remote, string current)

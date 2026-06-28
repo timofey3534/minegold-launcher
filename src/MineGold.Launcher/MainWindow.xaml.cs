@@ -3,6 +3,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Media.Animation;
 using System.Windows.Media.Imaging;
 using MineGold.Core.Config;
 using MineGold.Core.Models;
@@ -22,10 +23,15 @@ public partial class MainWindow : Window
     private string? _updateUrl;
     private bool _moddedSelected = true;
 
+    // Easing shared across all micro-animations
+    private static readonly IEasingFunction Ease = new CubicEase { EasingMode = EasingMode.EaseOut };
+
     public MainWindow()
     {
         InitializeComponent();
         _launch = new LaunchService(_profile);
+
+        _currentPage = ServersPage;
 
         LoadLogo();
         LoadProfile();
@@ -61,7 +67,22 @@ public partial class MainWindow : Window
         JavaArgsBox.Text = _profile.JavaArgs;
     }
 
-    // Both modded and vanilla connect to the same lobby server
+    // ─── Animation helpers ──────────────────────────────────────────────────────
+
+    private static void Fade(UIElement el, double from, double to, int ms = 160)
+    {
+        var a = new DoubleAnimation(from, to, TimeSpan.FromMilliseconds(ms)) { EasingFunction = Ease };
+        el.BeginAnimation(OpacityProperty, a);
+    }
+
+    private static void SlideX(TranslateTransform t, double from, double to, int ms = 200)
+    {
+        var a = new DoubleAnimation(from, to, TimeSpan.FromMilliseconds(ms)) { EasingFunction = Ease };
+        t.BeginAnimation(TranslateTransform.XProperty, a);
+    }
+
+    // ─── Server status ──────────────────────────────────────────────────────────
+
     private async Task RefreshServerStatusAsync()
     {
         var server = ServerConfig.Servers[0];
@@ -79,31 +100,68 @@ public partial class MainWindow : Window
         });
     }
 
-    // --- Toggle handlers ---
+    // ─── Toggle ─────────────────────────────────────────────────────────────────
 
     private void ModdedToggle_Click(object sender, MouseButtonEventArgs e)
     {
         if (_moddedSelected) return;
         _moddedSelected = true;
-
-        ModdedToggleOpt.Opacity = 1.0;
-        VanillaToggleOpt.Opacity = 0.4;
-        ModdedContent.Visibility = Visibility.Visible;
-        VanillaContent.Visibility = Visibility.Collapsed;
+        AnimateToggleSwitch(activateModded: true);
     }
 
     private void VanillaToggle_Click(object sender, MouseButtonEventArgs e)
     {
         if (!_moddedSelected) return;
         _moddedSelected = false;
-
-        VanillaToggleOpt.Opacity = 1.0;
-        ModdedToggleOpt.Opacity = 0.4;
-        VanillaContent.Visibility = Visibility.Visible;
-        ModdedContent.Visibility = Visibility.Collapsed;
+        AnimateToggleSwitch(activateModded: false);
     }
 
-    // --- Update banner ---
+    private void AnimateToggleSwitch(bool activateModded)
+    {
+        const int toggleMs = 160;
+        const int slideMs  = 200;
+        const double slideAmt = 28;
+
+        // Toggle button opacity
+        Fade(ModdedToggleOpt, ModdedToggleOpt.Opacity, activateModded ? 1.0 : 0.38, toggleMs);
+        Fade(VanillaToggleOpt, VanillaToggleOpt.Opacity, activateModded ? 0.38 : 1.0, toggleMs);
+
+        if (activateModded)
+        {
+            // Show modded: slide in from left
+            ModdedSlide.X = -slideAmt;
+            ModdedContent.Opacity = 0;
+            ModdedContent.Visibility = Visibility.Visible;
+
+            Fade(VanillaContent, 1, 0, 100);
+            SlideX(ModdedSlide, -slideAmt, 0, slideMs);
+            Fade(ModdedContent, 0, 1, slideMs);
+
+            // Hide vanilla after fade-out
+            var timer = new System.Windows.Threading.DispatcherTimer
+                { Interval = TimeSpan.FromMilliseconds(110) };
+            timer.Tick += (_, _) => { VanillaContent.Visibility = Visibility.Collapsed; timer.Stop(); };
+            timer.Start();
+        }
+        else
+        {
+            // Show vanilla: slide in from right
+            VanillaSlide.X = slideAmt;
+            VanillaContent.Opacity = 0;
+            VanillaContent.Visibility = Visibility.Visible;
+
+            Fade(ModdedContent, 1, 0, 100);
+            SlideX(VanillaSlide, slideAmt, 0, slideMs);
+            Fade(VanillaContent, 0, 1, slideMs);
+
+            var timer = new System.Windows.Threading.DispatcherTimer
+                { Interval = TimeSpan.FromMilliseconds(110) };
+            timer.Tick += (_, _) => { ModdedContent.Visibility = Visibility.Collapsed; timer.Stop(); };
+            timer.Start();
+        }
+    }
+
+    // ─── Update banner ───────────────────────────────────────────────────────────
 
     private async Task CheckForUpdatesAsync()
     {
@@ -115,6 +173,7 @@ public partial class MainWindow : Window
             _updateUrl = update.DownloadUrl;
             UpdateBannerText.Text = $"Доступно обновление лаунчера: v{update.Version}";
             UpdateBanner.Visibility = Visibility.Visible;
+            Fade(UpdateBanner, 0, 1, 300);
         });
     }
 
@@ -141,14 +200,32 @@ public partial class MainWindow : Window
         }
     }
 
-    // --- Navigation ---
+    // ─── Navigation ─────────────────────────────────────────────────────────────
 
-    private void ShowPage(UIElement page)
+    private UIElement? _currentPage;
+
+    private async Task ShowPageAnimated(UIElement target)
     {
-        ServersPage.Visibility = Visibility.Collapsed;
-        ProfilePage.Visibility = Visibility.Collapsed;
-        SettingsPage.Visibility = Visibility.Collapsed;
-        page.Visibility = Visibility.Visible;
+        if (_currentPage == target) return;
+
+        const int outMs = 120;
+        const int inMs  = 180;
+
+        // Fade out current page
+        if (_currentPage != null)
+        {
+            var cur = _currentPage;
+            Fade(cur, 1, 0, outMs);
+            await Task.Delay(outMs);
+            cur.Visibility = Visibility.Collapsed;
+            cur.Opacity = 1;
+        }
+
+        // Fade in new page
+        target.Opacity = 0;
+        target.Visibility = Visibility.Visible;
+        Fade(target, 0, 1, inMs);
+        _currentPage = target;
     }
 
     private void SetActiveNav(Button active)
@@ -159,11 +236,11 @@ public partial class MainWindow : Window
         active.Style = (Style)FindResource("NavButtonActive");
     }
 
-    private void NavServers_Click(object sender, RoutedEventArgs e) { ShowPage(ServersPage); SetActiveNav(NavServers); }
-    private void NavProfile_Click(object sender, RoutedEventArgs e) { ShowPage(ProfilePage); SetActiveNav(NavProfile); }
-    private void NavSettings_Click(object sender, RoutedEventArgs e) { ShowPage(SettingsPage); SetActiveNav(NavSettings); }
+    private void NavServers_Click(object sender, RoutedEventArgs e) { _ = ShowPageAnimated(ServersPage); SetActiveNav(NavServers); }
+    private void NavProfile_Click(object sender, RoutedEventArgs e)  { _ = ShowPageAnimated(ProfilePage); SetActiveNav(NavProfile); }
+    private void NavSettings_Click(object sender, RoutedEventArgs e) { _ = ShowPageAnimated(SettingsPage); SetActiveNav(NavSettings); }
 
-    // --- Play ---
+    // ─── Play ────────────────────────────────────────────────────────────────────
 
     private async void ModdedPlay_Click(object sender, RoutedEventArgs e) =>
         await StartLaunchAsync(ServerConfig.Servers[0]);
@@ -237,7 +314,7 @@ public partial class MainWindow : Window
             Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
     }
 
-    // --- Profile / Settings ---
+    // ─── Profile / Settings ──────────────────────────────────────────────────────
 
     private void SaveProfile_Click(object sender, RoutedEventArgs e)
     {
@@ -259,12 +336,12 @@ public partial class MainWindow : Window
 
     private void EditName_Click(object sender, MouseButtonEventArgs e)
     {
-        ShowPage(ProfilePage);
+        _ = ShowPageAnimated(ProfilePage);
         SetActiveNav(NavProfile);
         NickBox.Focus();
     }
 
-    // --- Window chrome ---
+    // ─── Window chrome ───────────────────────────────────────────────────────────
 
     private void TitleBar_MouseLeftButtonDown(object sender, MouseButtonEventArgs e) => DragMove();
     private void CloseBtn_Click(object sender, RoutedEventArgs e) => Close();

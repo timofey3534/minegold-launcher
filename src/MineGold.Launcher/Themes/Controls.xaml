@@ -318,19 +318,12 @@
 
     <!-- Mod chip tag -->
     <Style x:Key="ModChip" TargetType="Border">
-        <Setter Property="Background" Value="#FFFFFF06"/>
-        <Setter Property="BorderBrush" Value="#FFFFFF0C"/>
+        <Setter Property="Background" Value="#0D0E14"/>
+        <Setter Property="BorderBrush" Value="#1E2130"/>
         <Setter Property="BorderThickness" Value="1"/>
         <Setter Property="CornerRadius" Value="3"/>
         <Setter Property="Padding" Value="6,2"/>
         <Setter Property="Margin" Value="0,0,4,4"/>
-        <Style.Resources>
-            <Style TargetType="TextBlock">
-                <Setter Property="FontSize" Value="9"/>
-                <Setter Property="Foreground" Value="#3A3F58"/>
-                <Setter Property="FontFamily" Value="Segoe UI"/>
-            </Style>
-        </Style.Resources>
     </Style>
 
     <!-- RAM Slider -->
