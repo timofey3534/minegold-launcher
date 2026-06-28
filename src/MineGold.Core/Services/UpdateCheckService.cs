@@ -7,7 +7,7 @@ public record UpdateInfo(string Version, string DownloadUrl, string Changelog);
 
 public class UpdateCheckService
 {
-    public const string CurrentVersion = "1.0.0";
+    public const string CurrentVersion = "1.0.1";
 
     private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(8) };
     private static readonly JsonSerializerOptions JsonOpts = new() { PropertyNameCaseInsensitive = true };
