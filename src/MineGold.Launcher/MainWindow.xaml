@@ -195,7 +195,42 @@
                     <!-- SERVERS PAGE -->
                     <ScrollViewer x:Name="ServersPage" Padding="24,20,24,8" VerticalScrollBarVisibility="Auto" ClipToBounds="False">
                         <StackPanel>
-                            <TextBlock Text="ВЫБЕРИ СЕРВЕР" FontSize="10"
+                            <!-- Update banner (hidden by default) -->
+                            <Border x:Name="UpdateBanner" Visibility="Collapsed"
+                                    CornerRadius="8" BorderThickness="1" Margin="0,0,0,14" Padding="12,9">
+                                <Border.Background>
+                                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                        <GradientStop Color="#0D2A1A" Offset="0"/>
+                                        <GradientStop Color="#0A2018" Offset="1"/>
+                                    </LinearGradientBrush>
+                                </Border.Background>
+                                <Border.BorderBrush>
+                                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                        <GradientStop Color="#3060D0A0" Offset="0"/>
+                                        <GradientStop Color="#1560D0A0" Offset="1"/>
+                                    </LinearGradientBrush>
+                                </Border.BorderBrush>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                                        <TextBlock Text="↑" FontSize="13" Margin="0,0,8,0"
+                                                   Foreground="#60D0A0" VerticalAlignment="Center"/>
+                                        <TextBlock x:Name="UpdateBannerText"
+                                                   Text="Доступно обновление лаунчера"
+                                                   FontSize="12" Foreground="#A0E8C8" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                    <Button Grid.Column="1" x:Name="UpdateDownloadBtn"
+                                            Style="{StaticResource GoldButton}"
+                                            Click="UpdateDownload_Click" Padding="12,4">
+                                        <TextBlock Text="Скачать" FontSize="11" FontWeight="Medium" Foreground="#1A0F00"/>
+                                    </Button>
+                                </Grid>
+                            </Border>
+
+                            <TextBlock Text="ЛОББИ" FontSize="10"
                                        Foreground="{StaticResource TextDimBrush}" Margin="0,0,0,14"/>
 
                             <Grid Margin="6,6,6,20" ClipToBounds="False">
@@ -262,7 +297,7 @@
                                             </Border>
                                             <TextBlock Text="MineGold Modded" FontSize="15" FontWeight="Medium"
                                                        Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,4"/>
-                                            <TextBlock x:Name="ModdedDesc" Text="Forge 1.20.1 · В разработке"
+                                            <TextBlock x:Name="ModdedDesc" Text="Forge 1.20.1"
                                                        FontSize="11" Foreground="{StaticResource TextMutedBrush}" Margin="0,0,0,12"/>
                                             <StackPanel Orientation="Horizontal" Margin="0,0,0,14">
                                                 <Ellipse Width="6" Height="6" VerticalAlignment="Center" Margin="0,0,6,0">
@@ -280,20 +315,13 @@
                                                            FontWeight="Medium"
                                                            Foreground="{StaticResource TextSecondaryBrush}"/>
                                             </StackPanel>
-                                            <Border CornerRadius="7" Padding="0,10"
-                                                    BorderThickness="1" BorderBrush="#25E8A81C">
-                                                <Border.Background>
-                                                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                                                        <GradientStop Color="#12100400" Offset="0"/>
-                                                        <GradientStop Color="#1A1A0800" Offset="1"/>
-                                                    </LinearGradientBrush>
-                                                </Border.Background>
-                                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
-                                                    <TextBlock Text="🔨" FontSize="13" Margin="0,0,8,0" VerticalAlignment="Center"/>
-                                                    <TextBlock Text="В разработке" FontSize="13" FontWeight="SemiBold"
-                                                               Foreground="#8A6010" VerticalAlignment="Center"/>
+                                            <Button x:Name="ModdedPlayBtn" Style="{StaticResource GoldPlayButton}"
+                                                    Click="ModdedPlay_Click" IsEnabled="False">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <TextBlock Text="▶" FontSize="11" Margin="0,0,7,0" VerticalAlignment="Center"/>
+                                                    <TextBlock Text="Играть" FontSize="12" FontWeight="Medium" VerticalAlignment="Center"/>
                                                 </StackPanel>
-                                            </Border>
+                                            </Button>
                                         </StackPanel>
                                     </Grid>
                                 </Border>

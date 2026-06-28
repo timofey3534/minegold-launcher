@@ -13,12 +13,11 @@ public static class ServerConfig
         {
             Id = "modded",
             Name = "MineGold Modded",
-            Description = "В разработке",
+            Description = "Forge 1.20.1",
             Host = "donator26.gamely.pro",
             Port = 25565,
             MinecraftVersion = "1.20.1",
             Type = ServerType.Modded,
-            IsComingSoon = true,
             ForgeVersion = "1.20.1-forge-47.2.0",
             ModManifestUrl = "http://185.69.121.200:13377/modded/mods-manifest.json",
             ModsDirectory = Path.Combine(AppData, "game", "modded", "mods"),

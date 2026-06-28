@@ -14,9 +14,11 @@ public partial class MainWindow : Window
     private readonly ProfileStorage _profile = new();
     private readonly ModSyncService _modSync = new();
     private readonly ServerStatusService _status = new();
+    private readonly UpdateCheckService _updateCheck = new();
     private readonly LaunchService _launch;
 
     private CancellationTokenSource? _launchCts;
+    private string? _updateUrl;
 
     public MainWindow()
     {
@@ -27,6 +29,7 @@ public partial class MainWindow : Window
         LoadProfile();
 
         _ = RefreshServerStatusesAsync();
+        _ = CheckForUpdatesAsync();
     }
 
     private void LoadLogo()
@@ -37,13 +40,13 @@ public partial class MainWindow : Window
             var bmp = new BitmapImage();
             bmp.BeginInit();
             bmp.UriSource = uri;
-            bmp.DecodePixelWidth = 168; // 2x for sharp HiDPI (84 WPF units * 2)
+            bmp.DecodePixelWidth = 168;
             bmp.CacheOption = BitmapCacheOption.OnLoad;
             bmp.EndInit();
             bmp.Freeze();
             LogoImage.Source = bmp;
         }
-        catch { /* лого не найдено — не критично */ }
+        catch { }
     }
 
     private void LoadProfile()
@@ -72,10 +75,30 @@ public partial class MainWindow : Window
         {
             ModdedStatus.Text = s1.Online ? "Онлайн" : "Офлайн";
             ModdedPlayers.Text = s1.Online ? $"{s1.Players} / {s1.MaxPlayers}" : "";
-                        VanillaStatus.Text = s2.Online ? "Онлайн" : "Офлайн";
+            VanillaStatus.Text = s2.Online ? "Онлайн" : "Офлайн";
             VanillaPlayers.Text = s2.Online ? $"{s2.Players} / {s2.MaxPlayers}" : "";
+            ModdedPlayBtn.IsEnabled = true;
             VanillaPlayBtn.IsEnabled = true;
         });
+    }
+
+    private async Task CheckForUpdatesAsync()
+    {
+        var update = await _updateCheck.CheckAsync();
+        if (update is null) return;
+
+        Dispatcher.Invoke(() =>
+        {
+            _updateUrl = update.DownloadUrl;
+            UpdateBannerText.Text = $"Доступно обновление лаунчера: v{update.Version}";
+            UpdateBanner.Visibility = Visibility.Visible;
+        });
+    }
+
+    private void UpdateDownload_Click(object sender, RoutedEventArgs e)
+    {
+        if (!string.IsNullOrEmpty(_updateUrl))
+            Process.Start(new ProcessStartInfo(_updateUrl) { UseShellExecute = true });
     }
 
     // --- Navigation ---
@@ -121,7 +144,8 @@ public partial class MainWindow : Window
         var ct = _launchCts.Token;
 
         SetStatusBar(true, "Подготовка...", 0, 1, "");
-                VanillaPlayBtn.IsEnabled = false;
+        ModdedPlayBtn.IsEnabled = false;
+        VanillaPlayBtn.IsEnabled = false;
 
         try
         {
@@ -150,7 +174,8 @@ public partial class MainWindow : Window
         }
         finally
         {
-                        VanillaPlayBtn.IsEnabled = true;
+            ModdedPlayBtn.IsEnabled = true;
+            VanillaPlayBtn.IsEnabled = true;
         }
     }
 
@@ -207,7 +232,7 @@ public partial class MainWindow : Window
     private void MaximizeBtn_Click(object sender, RoutedEventArgs e)
     {
         WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
-        MaxBtn.Content = WindowState == WindowState.Maximized ? "" : "";
+        MaxBtn.Content = WindowState == WindowState.Maximized ? "" : "";
         MaxBtn.ToolTip = WindowState == WindowState.Maximized ? "Восстановить" : "Развернуть";
     }
 }
