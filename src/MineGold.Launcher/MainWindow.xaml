@@ -76,7 +76,6 @@
                         <StackPanel Grid.Row="0" HorizontalAlignment="Center" Margin="0,18,0,12">
                             <Image x:Name="LogoImage"
                                    Width="84" Height="84"
-                                   Margin="0,0,0,0"
                                    RenderOptions.BitmapScalingMode="Fant"
                                    UseLayoutRounding="True"
                                    SnapsToDevicePixels="True"
@@ -104,7 +103,7 @@
                             <Button x:Name="NavServers" Style="{StaticResource NavButtonActive}" Click="NavServers_Click">
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock Text="⬡" FontSize="14" Margin="0,0,10,0" VerticalAlignment="Center"/>
-                                    <TextBlock Text="Серверы" VerticalAlignment="Center"/>
+                                    <TextBlock Text="Запуск" VerticalAlignment="Center"/>
                                 </StackPanel>
                             </Button>
                             <Button x:Name="NavProfile" Style="{StaticResource NavButton}" Click="NavProfile_Click">
@@ -171,7 +170,6 @@
                             <GradientStop Color="#0E0C14" Offset="1"/>
                         </LinearGradientBrush>
                     </Grid.Background>
-                    <!-- subtle gold corner glow -->
                     <Rectangle VerticalAlignment="Top" HorizontalAlignment="Right"
                                Width="300" Height="200" IsHitTestVisible="False">
                         <Rectangle.Fill>
@@ -181,7 +179,6 @@
                             </RadialGradientBrush>
                         </Rectangle.Fill>
                     </Rectangle>
-                    <!-- subtle blue corner glow -->
                     <Rectangle VerticalAlignment="Bottom" HorizontalAlignment="Left"
                                Width="250" Height="180" IsHitTestVisible="False">
                         <Rectangle.Fill>
@@ -192,10 +189,11 @@
                         </Rectangle.Fill>
                     </Rectangle>
 
-                    <!-- SERVERS PAGE -->
-                    <ScrollViewer x:Name="ServersPage" Padding="24,20,24,8" VerticalScrollBarVisibility="Auto" ClipToBounds="False">
+                    <!-- LAUNCH PAGE -->
+                    <ScrollViewer x:Name="ServersPage" Padding="24,20,24,12" VerticalScrollBarVisibility="Auto" ClipToBounds="False">
                         <StackPanel>
-                            <!-- Update banner (hidden by default) -->
+
+                            <!-- Update banner -->
                             <Border x:Name="UpdateBanner" Visibility="Collapsed"
                                     CornerRadius="8" BorderThickness="1" Margin="0,0,0,14" Padding="12,9">
                                 <Border.Background>
@@ -230,198 +228,203 @@
                                 </Grid>
                             </Border>
 
-                            <TextBlock Text="ЛОББИ" FontSize="10"
-                                       Foreground="{StaticResource TextDimBrush}" Margin="0,0,0,14"/>
+                            <!-- Server strip -->
+                            <Border CornerRadius="8" BorderThickness="1" Padding="12,9" Margin="0,0,0,10">
+                                <Border.Background>
+                                    <SolidColorBrush Color="#09090F"/>
+                                </Border.Background>
+                                <Border.BorderBrush>
+                                    <SolidColorBrush Color="#181B26"/>
+                                </Border.BorderBrush>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <!-- Status dot -->
+                                    <Ellipse Grid.Column="0" Width="6" Height="6" VerticalAlignment="Center" Margin="0,0,8,0">
+                                        <Ellipse.Fill>
+                                            <RadialGradientBrush>
+                                                <GradientStop Color="#80FF80" Offset="0"/>
+                                                <GradientStop Color="#4CAF50" Offset="1"/>
+                                            </RadialGradientBrush>
+                                        </Ellipse.Fill>
+                                    </Ellipse>
+                                    <!-- Name + address -->
+                                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                        <TextBlock Text="MineGold Server"
+                                                   FontSize="11" FontWeight="SemiBold"
+                                                   Foreground="{StaticResource TextSecondaryBrush}"/>
+                                        <TextBlock Text="107.161.154.161 · 25579"
+                                                   FontSize="9" Foreground="{StaticResource TextDimBrush}"/>
+                                    </StackPanel>
+                                    <!-- Online -->
+                                    <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                                        <TextBlock x:Name="ServerStatus" Text="Проверка..."
+                                                   FontSize="10" Foreground="#3A6A4A"/>
+                                        <TextBlock x:Name="ServerPlayers" Text=""
+                                                   FontSize="10" FontWeight="SemiBold"
+                                                   Foreground="{StaticResource TextDimBrush}"
+                                                   Margin="6,0,0,0"/>
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
 
-                            <Grid Margin="6,6,6,20" ClipToBounds="False">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="12"/>
-                                    <ColumnDefinition Width="*"/>
-                                </Grid.ColumnDefinitions>
+                            <!-- SW1 Toggle -->
+                            <Border CornerRadius="8" BorderThickness="1" Padding="3" Margin="0,0,0,10">
+                                <Border.Background>
+                                    <SolidColorBrush Color="#0C0D14"/>
+                                </Border.Background>
+                                <Border.BorderBrush>
+                                    <SolidColorBrush Color="#1A1C2A"/>
+                                </Border.BorderBrush>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="1"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
 
-                                <!-- MODDED CARD -->
-                                <Border Grid.Column="0" CornerRadius="12" BorderThickness="1"
-                                        RenderTransformOrigin="0.5,0.5">
-                                    <Border.Background>
-                                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                                            <GradientStop Color="#14161E" Offset="0"/>
-                                            <GradientStop Color="#1C1808" Offset="1"/>
-                                        </LinearGradientBrush>
-                                    </Border.Background>
-                                    <Border.BorderBrush>
-                                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                                            <GradientStop Color="#55E8A81C" Offset="0"/>
-                                            <GradientStop Color="#20E8A81C" Offset="1"/>
-                                        </LinearGradientBrush>
-                                    </Border.BorderBrush>
-                                    <Border.RenderTransform>
-                                        <ScaleTransform x:Name="ModdedCardScale" ScaleX="1" ScaleY="1"/>
-                                    </Border.RenderTransform>
-                                    <Border.Triggers>
-                                        <EventTrigger RoutedEvent="MouseEnter">
-                                            <BeginStoryboard>
-                                                <Storyboard>
-                                                    <DoubleAnimation Storyboard.TargetName="ModdedCardScale" Storyboard.TargetProperty="ScaleX" To="1.025" Duration="0:0:0.15">
-                                                        <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction>
-                                                    </DoubleAnimation>
-                                                    <DoubleAnimation Storyboard.TargetName="ModdedCardScale" Storyboard.TargetProperty="ScaleY" To="1.025" Duration="0:0:0.15">
-                                                        <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction>
-                                                    </DoubleAnimation>
-                                                </Storyboard>
-                                            </BeginStoryboard>
-                                        </EventTrigger>
-                                        <EventTrigger RoutedEvent="MouseLeave">
-                                            <BeginStoryboard>
-                                                <Storyboard>
-                                                    <DoubleAnimation Storyboard.TargetName="ModdedCardScale" Storyboard.TargetProperty="ScaleX" To="1" Duration="0:0:0.2">
-                                                        <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction>
-                                                    </DoubleAnimation>
-                                                    <DoubleAnimation Storyboard.TargetName="ModdedCardScale" Storyboard.TargetProperty="ScaleY" To="1" Duration="0:0:0.2">
-                                                        <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction>
-                                                    </DoubleAnimation>
-                                                </Storyboard>
-                                            </BeginStoryboard>
-                                        </EventTrigger>
-                                    </Border.Triggers>
-                                    <Grid>
-                                        <Border Background="{StaticResource GoldGradientBrush}"
-                                                Height="3" VerticalAlignment="Top" CornerRadius="12,12,0,0"/>
-                                        <Border Background="{StaticResource GoldGlowBrush}"
-                                                VerticalAlignment="Bottom" Height="80" CornerRadius="0,0,12,12"/>
-                                        <StackPanel Margin="16,18,16,16">
-                                            <Border Background="#22E8A81C" CornerRadius="5"
-                                                    HorizontalAlignment="Left" Padding="8,3" Margin="0,0,0,10">
-                                                <TextBlock Text="MODDED" FontSize="10" FontWeight="Medium"
-                                                           Foreground="{StaticResource GoldBrush}"/>
-                                            </Border>
-                                            <TextBlock Text="MineGold Modded" FontSize="15" FontWeight="Medium"
-                                                       Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,4"/>
-                                            <TextBlock x:Name="ModdedDesc" Text="Forge 1.20.1"
-                                                       FontSize="11" Foreground="{StaticResource TextMutedBrush}" Margin="0,0,0,12"/>
-                                            <StackPanel Orientation="Horizontal" Margin="0,0,0,14">
-                                                <Ellipse Width="6" Height="6" VerticalAlignment="Center" Margin="0,0,6,0">
-                                                    <Ellipse.Fill>
-                                                        <RadialGradientBrush>
-                                                            <GradientStop Color="#80FF80" Offset="0"/>
-                                                            <GradientStop Color="#4CAF50" Offset="1"/>
-                                                        </RadialGradientBrush>
-                                                    </Ellipse.Fill>
-                                                </Ellipse>
-                                                <TextBlock x:Name="ModdedStatus" Text="Проверка..."
-                                                           FontSize="11" Foreground="#5A9A5A"/>
-                                                <TextBlock x:Name="ModdedPlayers" Text=""
-                                                           FontSize="11" Margin="6,0,0,0"
-                                                           FontWeight="Medium"
-                                                           Foreground="{StaticResource TextSecondaryBrush}"/>
+                                    <!-- Modded option -->
+                                    <Border x:Name="ModdedToggleOpt" Grid.Column="0"
+                                            CornerRadius="6" Cursor="Hand"
+                                            MouseLeftButtonDown="ModdedToggle_Click">
+                                        <Border.Background>
+                                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                                <GradientStop Color="#1A1400" Offset="0"/>
+                                                <GradientStop Color="#161000" Offset="1"/>
+                                            </LinearGradientBrush>
+                                        </Border.Background>
+                                        <Border BorderBrush="#C8880A55" BorderThickness="1" CornerRadius="6" Padding="10,8">
+                                            <StackPanel Orientation="Horizontal">
+                                                <TextBlock Text="⚙" FontSize="18" VerticalAlignment="Center"
+                                                           Margin="0,0,10,0" Foreground="#C8880A"/>
+                                                <StackPanel VerticalAlignment="Center">
+                                                    <TextBlock Text="Modded" FontSize="12" FontWeight="SemiBold"
+                                                               Foreground="#E0C870"/>
+                                                    <TextBlock Text="Forge 1.20.1 · 119 модов"
+                                                               FontSize="9" Foreground="#6A6030"/>
+                                                </StackPanel>
                                             </StackPanel>
-                                            <Button x:Name="ModdedPlayBtn" Style="{StaticResource GoldPlayButton}"
-                                                    Click="ModdedPlay_Click" IsEnabled="False">
+                                        </Border>
+                                    </Border>
+
+                                    <!-- Divider -->
+                                    <Rectangle Grid.Column="1" Fill="#1A1C2A" Margin="0,6"/>
+
+                                    <!-- Vanilla option -->
+                                    <Border x:Name="VanillaToggleOpt" Grid.Column="2"
+                                            CornerRadius="6" Cursor="Hand" Opacity="0.4"
+                                            MouseLeftButtonDown="VanillaToggle_Click">
+                                        <Border.Background>
+                                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                                <GradientStop Color="#080E18" Offset="0"/>
+                                                <GradientStop Color="#0A1220" Offset="1"/>
+                                            </LinearGradientBrush>
+                                        </Border.Background>
+                                        <Border BorderBrush="#3068A855" BorderThickness="1" CornerRadius="6" Padding="10,8">
+                                            <StackPanel Orientation="Horizontal">
+                                                <TextBlock Text="◇" FontSize="18" VerticalAlignment="Center"
+                                                           Margin="0,0,10,0" Foreground="#3D7ABD"/>
+                                                <StackPanel VerticalAlignment="Center">
+                                                    <TextBlock Text="Vanilla" FontSize="12" FontWeight="SemiBold"
+                                                               Foreground="#6090D0"/>
+                                                    <TextBlock Text="Fabric 26.1.2 · 3 мода"
+                                                               FontSize="9" Foreground="#304A70"/>
+                                                </StackPanel>
+                                            </StackPanel>
+                                        </Border>
+                                    </Border>
+                                </Grid>
+                            </Border>
+
+                            <!-- Content card -->
+                            <Border CornerRadius="9" BorderThickness="1" Padding="16">
+                                <Border.Background>
+                                    <SolidColorBrush Color="#090A10"/>
+                                </Border.Background>
+                                <Border.BorderBrush>
+                                    <SolidColorBrush Color="#1A1C2A"/>
+                                </Border.BorderBrush>
+                                <StackPanel>
+
+                                    <!-- MODDED content -->
+                                    <StackPanel x:Name="ModdedContent">
+                                        <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                                            <Border Background="#1E1600" BorderBrush="#2E2200" BorderThickness="1"
+                                                    CornerRadius="4" Padding="7,2" Margin="0,0,8,0">
+                                                <TextBlock Text="FORGE 1.20.1" FontSize="9" FontWeight="Bold"
+                                                           Foreground="#A87010" FontFamily="Segoe UI"/>
+                                            </Border>
+                                            <TextBlock Text="119 модов · ~350 МБ"
+                                                       FontSize="9" Foreground="{StaticResource TextDimBrush}"
+                                                       VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                        <WrapPanel Margin="0,0,0,10">
+                                            <Border Style="{StaticResource ModChip}"><TextBlock Text="Create"/></Border>
+                                            <Border Style="{StaticResource ModChip}"><TextBlock Text="TaCZ"/></Border>
+                                            <Border Style="{StaticResource ModChip}"><TextBlock Text="Mekanism"/></Border>
+                                            <Border Style="{StaticResource ModChip}"><TextBlock Text="The Hordes"/></Border>
+                                            <Border Style="{StaticResource ModChip}"><TextBlock Text="Steam Rails"/></Border>
+                                            <Border Style="{StaticResource ModChip}"><TextBlock Text="Zombie Survival"/></Border>
+                                            <Border Style="{StaticResource ModChip}" Background="#0A0B10">
+                                                <TextBlock Text="+113" Foreground="{StaticResource TextDimBrush}"/>
+                                            </Border>
+                                        </WrapPanel>
+                                        <TextBlock Text="Зомби-апокалипсис, индустрия, выживание и декор. Моды синхронизируются с CDN-сервера автоматически перед каждым запуском."
+                                                   FontSize="11" Foreground="{StaticResource TextMutedBrush}"
+                                                   TextWrapping="Wrap" LineHeight="18" Margin="0,0,0,14"/>
+                                        <Button x:Name="ModdedPlayBtn" Style="{StaticResource GoldPlayButton}"
+                                                Click="ModdedPlay_Click" IsEnabled="False">
+                                            <StackPanel Orientation="Horizontal">
+                                                <TextBlock Text="▶" FontSize="11" Margin="0,0,7,0" VerticalAlignment="Center"/>
+                                                <TextBlock Text="Играть Modded" FontSize="12" FontWeight="Medium" VerticalAlignment="Center"/>
+                                            </StackPanel>
+                                        </Button>
+                                    </StackPanel>
+
+                                    <!-- VANILLA content -->
+                                    <StackPanel x:Name="VanillaContent" Visibility="Collapsed">
+                                        <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                                            <Border Background="#0A1220" BorderBrush="#142040" BorderThickness="1"
+                                                    CornerRadius="4" Padding="7,2" Margin="0,0,8,0">
+                                                <TextBlock Text="FABRIC 26.1.2" FontSize="9" FontWeight="Bold"
+                                                           Foreground="#3068A8" FontFamily="Segoe UI"/>
+                                            </Border>
+                                            <TextBlock Text="3 мода · ~40 МБ"
+                                                       FontSize="9" Foreground="{StaticResource TextDimBrush}"
+                                                       VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                        <WrapPanel Margin="0,0,0,10">
+                                            <Border Style="{StaticResource ModChip}"><TextBlock Text="Sodium"/></Border>
+                                            <Border Style="{StaticResource ModChip}"><TextBlock Text="Iris Shaders"/></Border>
+                                            <Border Style="{StaticResource ModChip}"><TextBlock Text="Fabric API"/></Border>
+                                        </WrapPanel>
+                                        <TextBlock Text="Оптимизированный клиент. FPS-буст от Sodium, шейдеры через Iris. Лёгкий и быстрый запуск."
+                                                   FontSize="11" Foreground="{StaticResource TextMutedBrush}"
+                                                   TextWrapping="Wrap" LineHeight="18" Margin="0,0,0,14"/>
+                                        <StackPanel Orientation="Horizontal">
+                                            <Button x:Name="VanillaPlayBtn" Style="{StaticResource BluePlayButton}"
+                                                    Click="VanillaPlay_Click" IsEnabled="False">
                                                 <StackPanel Orientation="Horizontal">
                                                     <TextBlock Text="▶" FontSize="11" Margin="0,0,7,0" VerticalAlignment="Center"/>
-                                                    <TextBlock Text="Играть" FontSize="12" FontWeight="Medium" VerticalAlignment="Center"/>
+                                                    <TextBlock Text="Играть Vanilla" FontSize="12" FontWeight="Medium" VerticalAlignment="Center"/>
+                                                </StackPanel>
+                                            </Button>
+                                            <Button Style="{StaticResource BlueOutlineButton}"
+                                                    Click="MapBtn_Click" Margin="8,0,0,0">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <TextBlock Text="🗺" FontSize="12" Margin="0,0,5,0" VerticalAlignment="Center"/>
+                                                    <TextBlock Text="Карта" FontSize="12" VerticalAlignment="Center"
+                                                               Foreground="{StaticResource BlueTextBrush}"/>
                                                 </StackPanel>
                                             </Button>
                                         </StackPanel>
-                                    </Grid>
-                                </Border>
+                                    </StackPanel>
 
-                                <!-- VANILLA CARD -->
-                                <Border Grid.Column="2" CornerRadius="12" BorderThickness="1"
-                                        RenderTransformOrigin="0.5,0.5">
-                                    <Border.Background>
-                                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                                            <GradientStop Color="#11141C" Offset="0"/>
-                                            <GradientStop Color="#0C1422" Offset="1"/>
-                                        </LinearGradientBrush>
-                                    </Border.Background>
-                                    <Border.BorderBrush>
-                                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                                            <GradientStop Color="#503D7ABD" Offset="0"/>
-                                            <GradientStop Color="#1C3D7ABD" Offset="1"/>
-                                        </LinearGradientBrush>
-                                    </Border.BorderBrush>
-                                    <Border.RenderTransform>
-                                        <ScaleTransform x:Name="VanillaCardScale" ScaleX="1" ScaleY="1"/>
-                                    </Border.RenderTransform>
-                                    <Border.Triggers>
-                                        <EventTrigger RoutedEvent="MouseEnter">
-                                            <BeginStoryboard>
-                                                <Storyboard>
-                                                    <DoubleAnimation Storyboard.TargetName="VanillaCardScale" Storyboard.TargetProperty="ScaleX" To="1.025" Duration="0:0:0.15">
-                                                        <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction>
-                                                    </DoubleAnimation>
-                                                    <DoubleAnimation Storyboard.TargetName="VanillaCardScale" Storyboard.TargetProperty="ScaleY" To="1.025" Duration="0:0:0.15">
-                                                        <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction>
-                                                    </DoubleAnimation>
-                                                </Storyboard>
-                                            </BeginStoryboard>
-                                        </EventTrigger>
-                                        <EventTrigger RoutedEvent="MouseLeave">
-                                            <BeginStoryboard>
-                                                <Storyboard>
-                                                    <DoubleAnimation Storyboard.TargetName="VanillaCardScale" Storyboard.TargetProperty="ScaleX" To="1" Duration="0:0:0.2">
-                                                        <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction>
-                                                    </DoubleAnimation>
-                                                    <DoubleAnimation Storyboard.TargetName="VanillaCardScale" Storyboard.TargetProperty="ScaleY" To="1" Duration="0:0:0.2">
-                                                        <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction>
-                                                    </DoubleAnimation>
-                                                </Storyboard>
-                                            </BeginStoryboard>
-                                        </EventTrigger>
-                                    </Border.Triggers>
-                                    <Grid>
-                                        <Border Background="{StaticResource BlueGradientBrush}"
-                                                Height="3" VerticalAlignment="Top" CornerRadius="12,12,0,0"/>
-                                        <Border Background="{StaticResource BlueGlowBrush}"
-                                                VerticalAlignment="Bottom" Height="80" CornerRadius="0,0,12,12"/>
-                                        <StackPanel Margin="16,18,16,16">
-                                            <Border Background="#183D7ABD" CornerRadius="5"
-                                                    HorizontalAlignment="Left" Padding="8,3" Margin="0,0,0,10">
-                                                <TextBlock Text="VANILLA" FontSize="10" FontWeight="Medium"
-                                                           Foreground="{StaticResource BlueTextBrush}"/>
-                                            </Border>
-                                            <TextBlock Text="MineGold Vanilla" FontSize="15" FontWeight="Medium"
-                                                       Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,4"/>
-                                            <TextBlock Text="26.1.2 · Fabric"
-                                                       FontSize="11" Foreground="{StaticResource TextMutedBrush}" Margin="0,0,0,12"/>
-                                            <StackPanel Orientation="Horizontal" Margin="0,0,0,14">
-                                                <Ellipse Width="6" Height="6" VerticalAlignment="Center" Margin="0,0,6,0">
-                                                    <Ellipse.Fill>
-                                                        <RadialGradientBrush>
-                                                            <GradientStop Color="#80FF80" Offset="0"/>
-                                                            <GradientStop Color="#4CAF50" Offset="1"/>
-                                                        </RadialGradientBrush>
-                                                    </Ellipse.Fill>
-                                                </Ellipse>
-                                                <TextBlock x:Name="VanillaStatus" Text="Проверка..."
-                                                           FontSize="11" Foreground="#5A9A5A"/>
-                                                <TextBlock x:Name="VanillaPlayers" Text=""
-                                                           FontSize="11" Margin="6,0,0,0"
-                                                           FontWeight="Medium"
-                                                           Foreground="{StaticResource TextSecondaryBrush}"/>
-                                            </StackPanel>
-                                            <StackPanel Orientation="Horizontal">
-                                                <Button x:Name="VanillaPlayBtn" Style="{StaticResource BluePlayButton}"
-                                                        Click="VanillaPlay_Click" IsEnabled="False">
-                                                    <StackPanel Orientation="Horizontal">
-                                                        <TextBlock Text="▶" FontSize="11" Margin="0,0,7,0" VerticalAlignment="Center"/>
-                                                        <TextBlock Text="Играть" FontSize="12" FontWeight="Medium" VerticalAlignment="Center"/>
-                                                    </StackPanel>
-                                                </Button>
-                                                <Button Style="{StaticResource BlueOutlineButton}"
-                                                        Click="MapBtn_Click" Margin="8,0,0,0">
-                                                    <StackPanel Orientation="Horizontal">
-                                                        <TextBlock Text="🗺" FontSize="12" Margin="0,0,5,0" VerticalAlignment="Center"/>
-                                                        <TextBlock Text="Карта" FontSize="12" VerticalAlignment="Center"
-                                                                   Foreground="{StaticResource BlueTextBrush}"/>
-                                                    </StackPanel>
-                                                </Button>
-                                            </StackPanel>
-                                        </StackPanel>
-                                    </Grid>
-                                </Border>
-                            </Grid>
+                                </StackPanel>
+                            </Border>
 
                         </StackPanel>
                     </ScrollViewer>

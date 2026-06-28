@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using MineGold.Core.Config;
 using MineGold.Core.Models;
@@ -19,6 +20,7 @@ public partial class MainWindow : Window
 
     private CancellationTokenSource? _launchCts;
     private string? _updateUrl;
+    private bool _moddedSelected = true;
 
     public MainWindow()
     {
@@ -28,7 +30,7 @@ public partial class MainWindow : Window
         LoadLogo();
         LoadProfile();
 
-        _ = RefreshServerStatusesAsync();
+        _ = RefreshServerStatusAsync();
         _ = CheckForUpdatesAsync();
     }
 
@@ -59,28 +61,49 @@ public partial class MainWindow : Window
         JavaArgsBox.Text = _profile.JavaArgs;
     }
 
-    private async Task RefreshServerStatusesAsync()
+    // Both modded and vanilla connect to the same lobby server
+    private async Task RefreshServerStatusAsync()
     {
-        var modded = ServerConfig.Servers[0];
-        var vanilla = ServerConfig.Servers[1];
-
-        var t1 = _status.PingAsync(modded.Host, modded.Port);
-        var t2 = _status.PingAsync(vanilla.Host, vanilla.Port);
-        await Task.WhenAll(t1, t2);
-
-        var s1 = t1.Result;
-        var s2 = t2.Result;
+        var server = ServerConfig.Servers[0];
+        var s = await _status.PingAsync(server.Host, server.Port);
 
         Dispatcher.Invoke(() =>
         {
-            ModdedStatus.Text = s1.Online ? "Онлайн" : "Офлайн";
-            ModdedPlayers.Text = s1.Online ? $"{s1.Players} / {s1.MaxPlayers}" : "";
-            VanillaStatus.Text = s2.Online ? "Онлайн" : "Офлайн";
-            VanillaPlayers.Text = s2.Online ? $"{s2.Players} / {s2.MaxPlayers}" : "";
+            ServerStatus.Text = s.Online ? "Онлайн" : "Офлайн";
+            ServerStatus.Foreground = s.Online
+                ? new SolidColorBrush(Color.FromRgb(0x38, 0x84, 0x4A))
+                : new SolidColorBrush(Color.FromRgb(0x6A, 0x30, 0x30));
+            ServerPlayers.Text = s.Online ? $"{s.Players} / {s.MaxPlayers}" : "";
             ModdedPlayBtn.IsEnabled = true;
             VanillaPlayBtn.IsEnabled = true;
         });
     }
+
+    // --- Toggle handlers ---
+
+    private void ModdedToggle_Click(object sender, MouseButtonEventArgs e)
+    {
+        if (_moddedSelected) return;
+        _moddedSelected = true;
+
+        ModdedToggleOpt.Opacity = 1.0;
+        VanillaToggleOpt.Opacity = 0.4;
+        ModdedContent.Visibility = Visibility.Visible;
+        VanillaContent.Visibility = Visibility.Collapsed;
+    }
+
+    private void VanillaToggle_Click(object sender, MouseButtonEventArgs e)
+    {
+        if (!_moddedSelected) return;
+        _moddedSelected = false;
+
+        VanillaToggleOpt.Opacity = 1.0;
+        ModdedToggleOpt.Opacity = 0.4;
+        VanillaContent.Visibility = Visibility.Visible;
+        ModdedContent.Visibility = Visibility.Collapsed;
+    }
+
+    // --- Update banner ---
 
     private async Task CheckForUpdatesAsync()
     {
@@ -95,10 +118,27 @@ public partial class MainWindow : Window
         });
     }
 
-    private void UpdateDownload_Click(object sender, RoutedEventArgs e)
+    private async void UpdateDownload_Click(object sender, RoutedEventArgs e)
     {
-        if (!string.IsNullOrEmpty(_updateUrl))
-            Process.Start(new ProcessStartInfo(_updateUrl) { UseShellExecute = true });
+        if (string.IsNullOrEmpty(_updateUrl)) return;
+
+        UpdateDownloadBtn.IsEnabled = false;
+        UpdateBannerText.Text = "Скачиваю обновление...";
+
+        try
+        {
+            var progress = new Progress<int>(pct =>
+                Dispatcher.Invoke(() => UpdateBannerText.Text = $"Скачиваю обновление... {pct}%"));
+
+            await _updateCheck.ApplyUpdateAsync(_updateUrl, progress);
+            Application.Current.Shutdown();
+        }
+        catch (Exception ex)
+        {
+            UpdateBannerText.Text = "Ошибка загрузки обновления";
+            UpdateDownloadBtn.IsEnabled = true;
+            MessageBox.Show(ex.Message, "MineGold — Ошибка обновления", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
     }
 
     // --- Navigation ---
