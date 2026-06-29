@@ -10,10 +10,11 @@ AppName={#AppName}
 AppVersion={#AppVersion}
 AppPublisher={#AppPublisher}
 DefaultDirName={localappdata}\MineGold
+PrivilegesRequired=lowest
 DisableProgramGroupPage=yes
 OutputDir=.
 OutputBaseFilename=MineGoldSetup
-; SetupIconFile=..\src\MineGold.Launcher\Assets\icon.ico  ; add .ico file to enable
+SetupIconFile=..\src\MineGold.Launcher\Assets\icon.ico
 Compression=lzma2/ultra64
 SolidCompression=yes
 WizardStyle=modern
@@ -27,7 +28,7 @@ ArchitecturesInstallIn64BitMode=x64compatible
 Name: "russian"; MessagesFile: "compiler:Languages\Russian.isl"
 
 [Tasks]
-Name: "desktopicon"; Description: "Создать ярлык на рабочем столе"; GroupDescription: "Дополнительные значки:"; Flags: checked
+Name: "desktopicon"; Description: "Создать ярлык на рабочем столе"; GroupDescription: "Дополнительные значки:"
 
 [Files]
 Source: "{#SourceDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
