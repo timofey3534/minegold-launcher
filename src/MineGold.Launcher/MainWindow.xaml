@@ -347,7 +347,8 @@
                                 <Border.BorderBrush>
                                     <SolidColorBrush Color="#1A1C2A"/>
                                 </Border.BorderBrush>
-                                <StackPanel>
+                                <!-- Grid so both panels occupy the same slot and overlap during animation -->
+                                <Grid>
 
                                     <!-- MODDED content -->
                                     <StackPanel x:Name="ModdedContent">
@@ -421,7 +422,7 @@
                                         </StackPanel>
                                     </StackPanel>
 
-                                </StackPanel>
+                                </Grid>
                             </Border>
 
                         </StackPanel>
