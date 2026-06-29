@@ -22,9 +22,10 @@ services:
       - CRON_SCHEDULE=0 3 * * *   # каждый день в 03:00 UTC
     volumes:
       - mods_data:/data
-    # Запускаем сразу при старте, потом по расписанию
+    # Sleep-loop: run on startup, then once every 24 h.
+    # Cooldown in mod-updater.py prevents duplicate runs on container restart.
     command: >
-      sh -c "python3 /app/mod-updater.py && crond -f -l 8"
+      sh -c "python3 /app/mod-updater.py; while true; do sleep 86400; python3 /app/mod-updater.py; done"
 
 volumes:
   mods_data:
