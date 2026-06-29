@@ -33,7 +33,7 @@ public static class ServerConfig
             ClientVersion = "26.1.2",
             FabricVersion = "0.19.3",
             Type = ServerType.Vanilla,
-            MapUrl = "http://donator26.gamely.pro:20195/",
+            MapUrl = "http://199.83.103.135:25712/",
             ModManifestUrl = "http://185.69.121.200:13377/vanilla/mods-manifest.json",
             ModsDirectory = Path.Combine(AppData, "game", "vanilla", "mods"),
             ShaderManifestUrl = "http://185.69.121.200:13377/vanilla/shaderpacks-manifest.json",
