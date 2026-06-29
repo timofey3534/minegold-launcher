@@ -34,6 +34,15 @@ public partial class MainWindow : Window
         _currentPage = ServersPage;
 
         LoadLogo();
+
+        // First launch: ask for nick
+        if (_profile.Username == "Player")
+        {
+            var setup = new NickSetupWindow();
+            if (setup.ShowDialog() == true)
+                _profile.Username = setup.ResultNick;
+        }
+
         LoadProfile();
 
         _ = RefreshServerStatusAsync();

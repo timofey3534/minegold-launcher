@@ -1,0 +1,56 @@
+<Window x:Class="MineGold.Launcher.NickSetupWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="MineGold — Добро пожаловать"
+        Width="360" Height="220"
+        WindowStartupLocation="CenterScreen"
+        ResizeMode="NoResize"
+        Background="#0D0E14"
+        WindowStyle="None"
+        AllowsTransparency="True">
+
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="Themes/Controls.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Window.Resources>
+
+    <Border Background="#0D0E14" BorderBrush="#1E2130" BorderThickness="1" CornerRadius="12">
+        <StackPanel Margin="32,28,32,28">
+            <TextBlock Text="Добро пожаловать в MineGold"
+                       FontSize="15" FontWeight="SemiBold"
+                       Foreground="#E8C87A" FontFamily="Segoe UI"
+                       TextAlignment="Center" Margin="0,0,0,6"/>
+            <TextBlock Text="Введи свой игровой ник чтобы начать"
+                       FontSize="11" Foreground="#5A6080" FontFamily="Segoe UI"
+                       TextAlignment="Center" Margin="0,0,0,22"/>
+
+            <TextBox x:Name="NickBox"
+                     FontSize="13" FontFamily="Segoe UI"
+                     Background="#14151E" Foreground="#C8CDE0"
+                     BorderBrush="#2A2E45" BorderThickness="1"
+                     Padding="10,8" CaretBrush="#E8C87A"
+                     MaxLength="16"
+                     KeyDown="NickBox_KeyDown"
+                     Margin="0,0,0,16"/>
+
+            <Button x:Name="OkBtn" Content="Начать играть"
+                    FontSize="12" FontFamily="Segoe UI" FontWeight="Medium"
+                    Background="#C8880A" Foreground="#1A0F00"
+                    BorderThickness="0" Padding="0,10"
+                    Cursor="Hand"
+                    Click="OkBtn_Click">
+                <Button.Template>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}"
+                                CornerRadius="6" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </Button.Template>
+            </Button>
+        </StackPanel>
+    </Border>
+</Window>
