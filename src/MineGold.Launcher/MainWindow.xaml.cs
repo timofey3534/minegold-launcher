@@ -62,7 +62,8 @@ public partial class MainWindow : Window
         UserNameLabel.Text = _profile.Username;
         AvatarInitials.Text = _profile.Username.Length > 0 ? _profile.Username[0].ToString().ToUpper() : "P";
         NickBox.Text = _profile.Username;
-        RamSlider.Value = _profile.RamMb;
+        RamSlider.Maximum = MineGold.Core.Services.SystemRam.TotalMb;
+        RamSlider.Value = Math.Min(_profile.RamMb, MineGold.Core.Services.SystemRam.TotalMb);
         RamLabel.Text = $"{_profile.RamMb} МБ";
         JavaArgsBox.Text = _profile.JavaArgs;
     }

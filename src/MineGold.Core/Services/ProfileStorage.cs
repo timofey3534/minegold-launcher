@@ -47,6 +47,6 @@ public class ProfileStorage
     {
         public string Username { get; set; } = "Player";
         public string JavaArgs { get; set; } = "";
-        public int RamMb { get; set; } = 2048;
+        public int RamMb { get; set; } = SystemRam.DefaultMb;
     }
 }

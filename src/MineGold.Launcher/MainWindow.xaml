@@ -455,7 +455,7 @@
                                 <Run x:Name="RamLabel" Foreground="{StaticResource GoldBrush}"/>
                             </TextBlock>
                             <Slider x:Name="RamSlider" Style="{StaticResource RamSlider}"
-                                    Minimum="512" Maximum="8192" SmallChange="256" LargeChange="1024"
+                                    Minimum="512" Maximum="32768" SmallChange="256" LargeChange="1024"
                                     TickFrequency="256" IsSnapToTickEnabled="True"
                                     ValueChanged="RamSlider_ValueChanged" Margin="0,4,0,22"/>
                             <TextBlock Text="Дополнительные аргументы JVM" FontSize="12"
