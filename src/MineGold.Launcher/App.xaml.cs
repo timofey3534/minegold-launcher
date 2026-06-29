@@ -1,5 +1,7 @@
 using System.IO;
 using System.Windows;
+using System.Windows.Interop;
+using System.Windows.Media;
 using System.Windows.Threading;
 
 namespace MineGold.Launcher;
@@ -9,6 +11,16 @@ public partial class App : Application
     private static readonly string LogFile = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.Desktop),
         "minegold-crash.log");
+
+    public App()
+    {
+        // Force software rendering to avoid STATUS_FATAL_USER_CALLBACK_EXCEPTION
+        // (0xc000041d) crash on machines with broken/missing GPU drivers.
+        try { RenderOptions.ProcessRenderMode = RenderMode.SoftwareOnly; }
+        catch { }
+
+        WriteLog("Startup", $"OS: {Environment.OSVersion}  CPU: {Environment.ProcessorCount}  x64: {Environment.Is64BitOperatingSystem}");
+    }
 
     protected override void OnStartup(StartupEventArgs e)
     {
