@@ -18,7 +18,7 @@ public static class ServerConfig
             Port = 25579,
             MinecraftVersion = "1.20.1",
             Type = ServerType.Modded,
-            ForgeVersion = "1.20.1-forge-47.2.0",
+            ForgeVersion = "1.20.1-forge-47.4.0",
             ModManifestUrl = "http://185.69.121.200:13377/modded/mods-manifest.json",
             ModsDirectory = Path.Combine(AppData, "game", "modded", "mods"),
         },
