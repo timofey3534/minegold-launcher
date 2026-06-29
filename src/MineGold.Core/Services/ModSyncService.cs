@@ -11,58 +11,73 @@ public class ModSyncService
 {
     private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromMinutes(10) };
     private static readonly JsonSerializerOptions JsonOpts = new() { PropertyNameCaseInsensitive = true };
-
-    // Cache: server ID → last successful sync time. Skips re-sync within 30 minutes.
-    private static readonly Dictionary<string, DateTime> _syncCache = new();
-    private static readonly TimeSpan CacheTtl = TimeSpan.FromMinutes(30);
-
-    // Max concurrent downloads
     private const int Parallelism = 4;
+
+    private record ManifestResult(List<ModEntry> Entries, string Fingerprint, bool Changed);
 
     public async Task SyncAsync(
         ServerProfile profile,
         IProgress<SyncProgress> progress,
         CancellationToken ct = default)
     {
-        // Skip if recently synced for this profile
-        if (_syncCache.TryGetValue(profile.Id, out var lastSync) &&
-            DateTime.UtcNow - lastSync < CacheTtl)
+        ManifestResult? modsResult    = null;
+        ManifestResult? shadersResult = null;
+
+        if (profile.ModManifestUrl != null && profile.ModsDirectory != null)
+            modsResult = await FetchManifest(profile.ModManifestUrl, profile.ModsDirectory, ct);
+
+        if (profile.ShaderManifestUrl != null && profile.ShadersDirectory != null)
+            shadersResult = await FetchManifest(profile.ShaderManifestUrl, profile.ShadersDirectory, ct);
+
+        // If nothing changed on the server, exit immediately — no downloads
+        if ((modsResult is null || !modsResult.Changed) &&
+            (shadersResult is null || !shadersResult.Changed))
             return;
 
         int total = 0;
-        List<ModEntry> mods = [];
-        List<ModEntry> shaders = [];
-
-        if (profile.ModManifestUrl != null && profile.ModsDirectory != null)
-        {
-            mods = await FetchManifest(profile.ModManifestUrl, ct);
-            total += mods.Count;
-        }
-        if (profile.ShaderManifestUrl != null && profile.ShadersDirectory != null)
-        {
-            shaders = await FetchManifest(profile.ShaderManifestUrl, ct);
-            total += shaders.Count;
-        }
-
-        if (total == 0)
-        {
-            _syncCache[profile.Id] = DateTime.UtcNow;
-            return;
-        }
+        if (modsResult?.Changed == true)    total += modsResult.Entries.Count;
+        if (shadersResult?.Changed == true) total += shadersResult.Entries.Count;
 
         int done = 0;
-        if (mods.Count > 0)
-            done = await SyncFiles(mods, profile.ModsDirectory!, "*.jar", done, total, progress, ct);
-        if (shaders.Count > 0)
-            await SyncFiles(shaders, profile.ShadersDirectory!, "*.zip", done, total, progress, ct);
 
-        _syncCache[profile.Id] = DateTime.UtcNow;
+        if (modsResult?.Changed == true && profile.ModsDirectory != null)
+        {
+            done = await SyncFiles(modsResult.Entries, profile.ModsDirectory, "*.jar",
+                done, total, progress, ct);
+            WriteEtag(profile.ModsDirectory, modsResult.Fingerprint);
+        }
+
+        if (shadersResult?.Changed == true && profile.ShadersDirectory != null)
+        {
+            await SyncFiles(shadersResult.Entries, profile.ShadersDirectory, "*.zip",
+                done, total, progress, ct);
+            WriteEtag(profile.ShadersDirectory, shadersResult.Fingerprint);
+        }
     }
 
-    private async Task<List<ModEntry>> FetchManifest(string url, CancellationToken ct)
+    // Fetches the manifest and checks whether it changed since last sync.
+    // If unchanged (etag matches), returns Changed=false with empty Entries.
+    private static async Task<ManifestResult> FetchManifest(
+        string url, string dir, CancellationToken ct)
     {
-        try { return ParseManifest(await Http.GetStringAsync(url, ct)); }
-        catch { return []; }
+        string json;
+        try { json = await Http.GetStringAsync(url, ct); }
+        catch { return new([], "", false); }
+
+        // Fingerprint = updated_at if present, else MD5 of raw JSON
+        var fingerprint = ExtractUpdatedAt(json) ?? Md5OfString(json);
+
+        var etagFile = Path.Combine(dir, ".manifest-etag");
+        if (File.Exists(etagFile) && File.ReadAllText(etagFile).Trim() == fingerprint)
+            return new([], fingerprint, false);   // server unchanged
+
+        return new(ParseManifest(json), fingerprint, true);
+    }
+
+    private static void WriteEtag(string dir, string fingerprint)
+    {
+        try { File.WriteAllText(Path.Combine(dir, ".manifest-etag"), fingerprint); }
+        catch { }
     }
 
     private static async Task<int> SyncFiles(
@@ -73,49 +88,68 @@ public class ModSyncService
         Directory.CreateDirectory(dir);
         var remote = entries.ToDictionary(e => e.Filename, StringComparer.OrdinalIgnoreCase);
 
-        // Remove obsolete local files
+        // Delete obsolete local files
         foreach (var local in Directory.GetFiles(dir, pattern))
             if (!remote.ContainsKey(Path.GetFileName(local)))
                 File.Delete(local);
 
-        // Determine which files actually need downloading
+        // Which files actually need downloading (missing or MD5 mismatch)
         var toDownload = entries.Where(e =>
         {
             var dest = Path.Combine(dir, e.Filename);
             return !File.Exists(dest) || Md5OfFile(dest) != e.Md5;
-        }).ToList();
+        }).ToHashSet();
 
-        // Already-good files count as done immediately
-        int alreadyOk = entries.Count - toDownload.Count;
-        int done = startDone + alreadyOk;
+        int done = startDone + (entries.Count - toDownload.Count);
 
-        foreach (var entry in entries.Where(e => !toDownload.Contains(e)))
-            progress.Report(new(done, total, entry.Filename));
+        foreach (var ok in entries.Where(e => !toDownload.Contains(e)))
+            progress.Report(new(done, total, ok.Filename));
 
-        // Parallel download with bounded concurrency
-        var semaphore = new SemaphoreSlim(Parallelism);
+        var sem = new SemaphoreSlim(Parallelism);
         int downloaded = done;
 
         var tasks = toDownload.Select(async entry =>
         {
-            await semaphore.WaitAsync(ct);
+            await sem.WaitAsync(ct);
             try
             {
                 ct.ThrowIfCancellationRequested();
                 progress.Report(new(downloaded, total, entry.Filename));
 
-                var dest = Path.Combine(dir, entry.Filename);
+                var dest  = Path.Combine(dir, entry.Filename);
                 var bytes = await Http.GetByteArrayAsync(entry.Url, ct);
                 await File.WriteAllBytesAsync(dest, bytes, ct);
 
                 int d = Interlocked.Increment(ref downloaded);
                 progress.Report(new(d, total, entry.Filename));
             }
-            finally { semaphore.Release(); }
+            finally { sem.Release(); }
         });
 
         await Task.WhenAll(tasks);
         return downloaded;
+    }
+
+    private static string? ExtractUpdatedAt(string json)
+    {
+        try
+        {
+            var doc = JsonDocument.Parse(json);
+            if (doc.RootElement.TryGetProperty("updated_at", out var ua))
+                return ua.GetString();
+        }
+        catch { }
+        return null;
+    }
+
+    private static string Md5OfString(string s) =>
+        Convert.ToHexString(MD5.HashData(System.Text.Encoding.UTF8.GetBytes(s))).ToLower();
+
+    private static string Md5OfFile(string path)
+    {
+        using var md5    = MD5.Create();
+        using var stream = File.OpenRead(path);
+        return Convert.ToHexString(md5.ComputeHash(stream)).ToLower();
     }
 
     private static List<ModEntry> ParseManifest(string json)
@@ -123,29 +157,15 @@ public class ModSyncService
         var doc = JsonDocument.Parse(json);
         if (doc.RootElement.ValueKind == JsonValueKind.Array)
             return doc.Deserialize<List<ModEntry>>(JsonOpts) ?? [];
-
         if (doc.RootElement.TryGetProperty("files", out var filesEl))
             return filesEl.Deserialize<List<ModEntry>>(JsonOpts) ?? [];
-
         return [];
-    }
-
-    private static string Md5OfFile(string path)
-    {
-        using var md5 = MD5.Create();
-        using var stream = File.OpenRead(path);
-        return Convert.ToHexString(md5.ComputeHash(stream)).ToLower();
     }
 }
 
 public class ModEntry
 {
-    [JsonPropertyName("filename")]
-    public string Filename { get; set; } = "";
-
-    [JsonPropertyName("url")]
-    public string Url { get; set; } = "";
-
-    [JsonPropertyName("md5")]
-    public string Md5 { get; set; } = "";
+    [JsonPropertyName("filename")] public string Filename { get; set; } = "";
+    [JsonPropertyName("url")]      public string Url      { get; set; } = "";
+    [JsonPropertyName("md5")]      public string Md5      { get; set; } = "";
 }
