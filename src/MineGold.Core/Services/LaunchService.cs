@@ -112,10 +112,10 @@ public class LaunchService
 
         progress?.Report("Запускаю Forge installer...");
 
-        var java = FindJava(gameDir);
-        // Pass gameDir explicitly: without it, Forge installs into %APPDATA%/.minecraft
-        var psi = new ProcessStartInfo(java,
-                $"-jar \"{installerJar}\" --installClient \"{gameDir}\"")
+        var java = FindJava17(gameDir);
+
+        // Use ArgumentList (not a string) to avoid quoting issues with spaces in paths
+        var psi = new ProcessStartInfo(java)
         {
             UseShellExecute = false,
             CreateNoWindow = true,
@@ -123,48 +123,64 @@ public class LaunchService
             RedirectStandardError = true,
             WorkingDirectory = gameDir,
         };
+        psi.ArgumentList.Add("-jar");
+        psi.ArgumentList.Add(installerJar);
+        psi.ArgumentList.Add("--installClient");
+        psi.ArgumentList.Add(gameDir);
 
         using var proc = Process.Start(psi)
             ?? throw new Exception("Не удалось запустить Forge installer");
 
-        var stdout = proc.StandardOutput.ReadToEndAsync(ct);
-        var stderr = proc.StandardError.ReadToEndAsync(ct);
+        var stdoutTask = proc.StandardOutput.ReadToEndAsync(ct);
+        var stderrTask = proc.StandardError.ReadToEndAsync(ct);
 
         await proc.WaitForExitAsync(ct);
+        var stdout = await stdoutTask;
+        var stderr = await stderrTask;
 
         if (proc.ExitCode != 0)
         {
-            var err = await stderr;
-            var out_ = await stdout;
-            var details = string.IsNullOrWhiteSpace(err) ? out_ : err;
+            var log = string.IsNullOrWhiteSpace(stderr) ? stdout : stderr;
+            // Show last meaningful line for diagnosis
+            var lastLine = log.Split('\n', StringSplitOptions.RemoveEmptyEntries)
+                              .LastOrDefault(l => !l.StartsWith("at "))?.Trim() ?? log.Trim();
             throw new Exception(
-                $"Forge installer завершился с кодом {proc.ExitCode}.\n\n" +
-                $"{details.Trim().Split('\n')[^1]}");
+                $"Forge installer завершился с кодом {proc.ExitCode}.\n\n{lastLine}");
         }
     }
 
-    // Find java: prefer CmlLib's downloaded runtime, then PATH
-    private static string FindJava(string gameDir)
+    // Find Java 17+ for Forge installer. Prefers CmlLib's java-runtime-gamma (Java 17).
+    private static string FindJava17(string gameDir)
     {
-        // CmlLib 4.0 downloads Java to runtime/ in the game directory
         var runtimeBase = Path.Combine(gameDir, "runtime");
         if (Directory.Exists(runtimeBase))
         {
-            foreach (var javaExe in Directory.GetFiles(runtimeBase, "java.exe", SearchOption.AllDirectories))
-                return javaExe;
-            foreach (var javaExe in Directory.GetFiles(runtimeBase, "java", SearchOption.AllDirectories))
-                return javaExe;
+            // Prefer gamma = Java 17, then delta = Java 17.0.x, then anything
+            var preferred = new[] { "java-runtime-gamma", "java-runtime-delta", "java-runtime-beta" };
+            foreach (var name in preferred)
+            {
+                var dir = Directory.GetDirectories(runtimeBase, name, SearchOption.AllDirectories)
+                                   .FirstOrDefault();
+                if (dir == null) continue;
+                var exe = Directory.GetFiles(dir, "java.exe", SearchOption.AllDirectories).FirstOrDefault()
+                       ?? Directory.GetFiles(dir, "java",     SearchOption.AllDirectories).FirstOrDefault();
+                if (exe != null) return exe;
+            }
+            // Fallback: any java.exe under runtime/
+            var any = Directory.GetFiles(runtimeBase, "java.exe", SearchOption.AllDirectories).FirstOrDefault()
+                   ?? Directory.GetFiles(runtimeBase, "java",     SearchOption.AllDirectories).FirstOrDefault();
+            if (any != null) return any;
         }
 
-        // Also check JAVA_HOME
+        // JAVA_HOME
         var javaHome = Environment.GetEnvironmentVariable("JAVA_HOME");
         if (!string.IsNullOrEmpty(javaHome))
         {
-            var javaExe = Path.Combine(javaHome, "bin", "java.exe");
-            if (File.Exists(javaExe)) return javaExe;
+            var exe = Path.Combine(javaHome, "bin", "java.exe");
+            if (File.Exists(exe)) return exe;
         }
 
-        return "java"; // fallback to PATH
+        return "java"; // PATH fallback
     }
 
     // ─── Helpers ─────────────────────────────────────────────────────────────────
