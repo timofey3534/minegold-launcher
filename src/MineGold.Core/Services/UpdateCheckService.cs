@@ -33,24 +33,26 @@ public class UpdateCheckService
     }
 
     /// <summary>
-    /// Скачивает новый exe во временную папку, запускает bat-скрипт который
-    /// ждёт завершения текущего процесса, заменяет exe и перезапускает лаунчер.
+    /// Скачивает zip с новой версией, распаковывает поверх папки установки
+    /// через bat-скрипт (ждёт закрытия текущего процесса), затем перезапускает.
     /// После вызова приложение должно закрыться.
     /// </summary>
     public async Task ApplyUpdateAsync(string downloadUrl, IProgress<int>? progress = null)
     {
-        var currentExe = Process.GetCurrentProcess().MainModule!.FileName;
-        var tempExe    = Path.Combine(Path.GetTempPath(), "MineGoldLauncher_update.exe");
-        var batPath    = Path.Combine(Path.GetTempPath(), "mg_update.bat");
+        var currentExe  = Process.GetCurrentProcess().MainModule!.FileName;
+        var installDir  = Path.GetDirectoryName(currentExe)!;
+        var tempZip     = Path.Combine(Path.GetTempPath(), "MineGoldLauncher_update.zip");
+        var tempExtract = Path.Combine(Path.GetTempPath(), "MineGoldLauncher_update");
+        var batPath     = Path.Combine(Path.GetTempPath(), "mg_update.bat");
 
-        // Скачиваем с прогрессом
+        // Download
         using var http = new HttpClient();
         using var response = await http.GetAsync(downloadUrl, HttpCompletionOption.ResponseHeadersRead);
         response.EnsureSuccessStatusCode();
 
         var total = response.Content.Headers.ContentLength ?? -1L;
         await using var src  = await response.Content.ReadAsStreamAsync();
-        await using var dest = File.Create(tempExe);
+        await using var dest = File.Create(tempZip);
 
         var buffer = new byte[81920];
         long downloaded = 0;
@@ -62,15 +64,16 @@ public class UpdateCheckService
             if (total > 0)
                 progress?.Report((int)(downloaded * 100 / total));
         }
-
         dest.Close();
 
-        // Bat-скрипт: ждёт 2 сек (чтобы текущий процесс успел закрыться),
-        // заменяет exe, перезапускает лаунчер, самоудаляется
+        // bat: wait for exit → extract zip over install dir → restart → self-delete
         var bat = $"""
             @echo off
             timeout /t 2 /nobreak >nul
-            move /y "{tempExe}" "{currentExe}"
+            powershell -NoProfile -Command "Expand-Archive -Path '{tempZip}' -DestinationPath '{tempExtract}' -Force"
+            xcopy /e /y /i "{tempExtract}\*" "{installDir}\"
+            rmdir /s /q "{tempExtract}"
+            del "{tempZip}"
             start "" "{currentExe}"
             del "%~f0"
             """;
@@ -79,9 +82,8 @@ public class UpdateCheckService
 
         Process.Start(new ProcessStartInfo("cmd.exe", $"/c \"{batPath}\"")
         {
-            UseShellExecute  = true,
-            WindowStyle      = ProcessWindowStyle.Hidden,
-            CreateNoWindow   = true,
+            UseShellExecute = true,
+            WindowStyle     = ProcessWindowStyle.Hidden,
         });
     }
 
