@@ -110,6 +110,12 @@ public class LaunchService
             await File.WriteAllBytesAsync(installerJar, bytes, ct);
         }
 
+        // Forge installer requires launcher_profiles.json to exist (it checks for it)
+        var profilesFile = Path.Combine(gameDir, "launcher_profiles.json");
+        if (!File.Exists(profilesFile))
+            await File.WriteAllTextAsync(profilesFile,
+                """{"profiles":{},"selectedProfile":"(Default)","authenticationDatabase":{}}""", ct);
+
         // Forge needs the vanilla client jar to merge with
         var vanillaJar = Path.Combine(gameDir, "versions", mcVersion, $"{mcVersion}.jar");
         if (!File.Exists(vanillaJar))
