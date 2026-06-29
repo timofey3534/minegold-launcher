@@ -110,11 +110,15 @@ public class LaunchService
             await File.WriteAllBytesAsync(installerJar, bytes, ct);
         }
 
-        progress?.Report("Запускаю Forge installer...");
+        // Forge needs the vanilla client jar to merge with
+        var vanillaJar = Path.Combine(gameDir, "versions", mcVersion, $"{mcVersion}.jar");
+        if (!File.Exists(vanillaJar))
+            throw new Exception($"Vanilla jar не найден: {vanillaJar}\nПереустановите Minecraft {mcVersion} через настройки.");
 
         var java = FindJava17(gameDir);
+        var logFile = Path.Combine(Path.GetTempPath(), $"forge-install-{mcVersion}-{forgeNumber}.log");
+        progress?.Report($"Запускаю Forge installer (Java: {Path.GetDirectoryName(java)})...");
 
-        // Use ArgumentList (not a string) to avoid quoting issues with spaces in paths
         var psi = new ProcessStartInfo(java)
         {
             UseShellExecute = false,
@@ -137,15 +141,19 @@ public class LaunchService
         await proc.WaitForExitAsync(ct);
         var stdout = await stdoutTask;
         var stderr = await stderrTask;
+        var fullLog = $"=== STDOUT ===\n{stdout}\n=== STDERR ===\n{stderr}";
+        await File.WriteAllTextAsync(logFile, fullLog, ct);
 
         if (proc.ExitCode != 0)
         {
-            var log = string.IsNullOrWhiteSpace(stderr) ? stdout : stderr;
-            // Show last meaningful line for diagnosis
-            var lastLine = log.Split('\n', StringSplitOptions.RemoveEmptyEntries)
-                              .LastOrDefault(l => !l.StartsWith("at "))?.Trim() ?? log.Trim();
+            var combined = stdout + "\n" + stderr;
+            var meaningful = combined.Split('\n', StringSplitOptions.RemoveEmptyEntries)
+                                     .Where(l => !l.TrimStart().StartsWith("at ") && l.Trim().Length > 0)
+                                     .TakeLast(5)
+                                     .Select(l => l.Trim());
             throw new Exception(
-                $"Forge installer завершился с кодом {proc.ExitCode}.\n\n{lastLine}");
+                $"Forge installer завершился с кодом {proc.ExitCode}.\n\n" +
+                $"{string.Join("\n", meaningful)}\n\nПолный лог: {logFile}");
         }
     }
 
