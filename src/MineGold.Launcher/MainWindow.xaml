@@ -9,9 +9,9 @@
         Background="Transparent"
         ResizeMode="CanResizeWithGrip">
 
-    <Border Background="{StaticResource WindowBgBrush}"
+    <Border Background="{DynamicResource WindowBgBrush}"
             CornerRadius="12"
-            BorderBrush="#22263A"
+            BorderBrush="{DynamicResource OuterBorderBrush}"
             BorderThickness="1">
         <Grid>
             <Grid.RowDefinitions>
@@ -22,16 +22,16 @@
 
             <!-- Title bar -->
             <Border Grid.Row="0"
-                    Background="{StaticResource TitleBarBrush}"
+                    Background="{DynamicResource TitleBarBrush}"
                     CornerRadius="12,12,0,0"
-                    BorderBrush="{StaticResource BorderDimBrush}"
+                    BorderBrush="{DynamicResource BorderDimBrush}"
                     BorderThickness="0,0,0,1"
                     MouseLeftButtonDown="TitleBar_MouseLeftButtonDown">
                 <Grid>
                     <TextBlock Text="MineGold Launcher"
                                HorizontalAlignment="Center" VerticalAlignment="Center"
                                FontSize="12" FontFamily="Segoe UI"
-                               Foreground="{StaticResource TextDimBrush}"
+                               Foreground="{DynamicResource TextDimBrush}"
                                IsHitTestVisible="False"/>
                     <StackPanel Orientation="Horizontal"
                                 HorizontalAlignment="Right"
@@ -62,8 +62,8 @@
 
                 <!-- Sidebar -->
                 <Border Grid.Column="0"
-                        Background="{StaticResource SidebarBrush}"
-                        BorderBrush="{StaticResource BorderDimBrush}"
+                        Background="{DynamicResource SidebarBrush}"
+                        BorderBrush="{DynamicResource BorderDimBrush}"
                         BorderThickness="0,0,1,0">
                     <Grid>
                         <Grid.RowDefinitions>
@@ -121,19 +121,9 @@
                         </StackPanel>
 
                         <!-- User pill -->
-                        <Border Grid.Row="2" Margin="12,0,12,14" CornerRadius="8" BorderThickness="1">
-                            <Border.Background>
-                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                                    <GradientStop Color="#0E1018" Offset="0"/>
-                                    <GradientStop Color="#131620" Offset="1"/>
-                                </LinearGradientBrush>
-                            </Border.Background>
-                            <Border.BorderBrush>
-                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                                    <GradientStop Color="#22263A" Offset="0"/>
-                                    <GradientStop Color="#181B24" Offset="1"/>
-                                </LinearGradientBrush>
-                            </Border.BorderBrush>
+                        <Border Grid.Row="2" Margin="12,0,12,14" CornerRadius="8" BorderThickness="1"
+                                Background="{DynamicResource UserPillBgBrush}"
+                                BorderBrush="{DynamicResource UserPillBorderBrush}">
                             <Grid Margin="10,8">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="Auto"/>
@@ -141,19 +131,19 @@
                                     <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
                                 <Border Grid.Column="0" Width="28" Height="28" CornerRadius="6"
-                                        Background="#2A1F08" BorderBrush="#44E8A81C" BorderThickness="1">
+                                        Background="{DynamicResource GoldDimBrush}" BorderBrush="{DynamicResource GoldBorderAlphaBrush}" BorderThickness="1">
                                     <TextBlock x:Name="AvatarInitials" Text="P"
                                                HorizontalAlignment="Center" VerticalAlignment="Center"
                                                FontSize="11" FontWeight="Medium"
-                                               Foreground="{StaticResource GoldBrush}"/>
+                                               Foreground="{DynamicResource GoldBrush}"/>
                                 </Border>
                                 <TextBlock x:Name="UserNameLabel" Grid.Column="1"
                                            Text="Player" VerticalAlignment="Center" Margin="8,0,0,0"
                                            FontSize="12" FontFamily="Segoe UI"
-                                           Foreground="{StaticResource TextSecondaryBrush}"/>
+                                           Foreground="{DynamicResource TextSecondaryBrush}"/>
                                 <TextBlock Grid.Column="2" Text="✎"
                                            VerticalAlignment="Center" FontSize="13"
-                                           Foreground="{StaticResource TextDimBrush}"
+                                           Foreground="{DynamicResource TextDimBrush}"
                                            Cursor="Hand"
                                            MouseLeftButtonDown="EditName_Click"/>
                             </Grid>
@@ -162,20 +152,13 @@
                 </Border>
 
                 <!-- Main content -->
-                <Grid Grid.Column="1" ClipToBounds="False">
-                    <Grid.Background>
-                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                            <GradientStop Color="#0D0F16" Offset="0"/>
-                            <GradientStop Color="#0C1020" Offset="0.6"/>
-                            <GradientStop Color="#0E0C14" Offset="1"/>
-                        </LinearGradientBrush>
-                    </Grid.Background>
+                <Grid Grid.Column="1" ClipToBounds="False" Background="{DynamicResource WindowBgBrush}">
                     <Rectangle VerticalAlignment="Top" HorizontalAlignment="Right"
                                Width="300" Height="200" IsHitTestVisible="False">
                         <Rectangle.Fill>
                             <RadialGradientBrush Center="1,0" RadiusX="1" RadiusY="1">
-                                <GradientStop Color="#12E8A81C" Offset="0"/>
-                                <GradientStop Color="#00E8A81C" Offset="1"/>
+                                <GradientStop Color="{DynamicResource NavActiveGlowColor}" Offset="0"/>
+                                <GradientStop Color="{DynamicResource NavActiveGlowFadeColor}" Offset="1"/>
                             </RadialGradientBrush>
                         </Rectangle.Fill>
                     </Rectangle>
@@ -183,8 +166,8 @@
                                Width="250" Height="180" IsHitTestVisible="False">
                         <Rectangle.Fill>
                             <RadialGradientBrush Center="0,1" RadiusX="1" RadiusY="1">
-                                <GradientStop Color="#0E3D7ABD" Offset="0"/>
-                                <GradientStop Color="#003D7ABD" Offset="1"/>
+                                <GradientStop Color="{DynamicResource BlueGlowStartColor}" Offset="0"/>
+                                <GradientStop Color="{DynamicResource NavActiveGlowFadeColor}" Offset="1"/>
                             </RadialGradientBrush>
                         </Rectangle.Fill>
                     </Rectangle>
@@ -223,7 +206,7 @@
                                     <Button Grid.Column="1" x:Name="UpdateDownloadBtn"
                                             Style="{StaticResource GoldButton}"
                                             Click="UpdateDownload_Click" Padding="12,4">
-                                        <TextBlock Text="Скачать" FontSize="11" FontWeight="Medium" Foreground="#1A0F00"/>
+                                        <TextBlock Text="Скачать" FontSize="11" FontWeight="Medium" Foreground="{DynamicResource GoldButtonFgBrush}"/>
                                     </Button>
                                 </Grid>
                             </Border>
@@ -255,9 +238,9 @@
                                     <StackPanel Grid.Column="1" VerticalAlignment="Center">
                                         <TextBlock Text="MineGold Server"
                                                    FontSize="11" FontWeight="SemiBold"
-                                                   Foreground="{StaticResource TextSecondaryBrush}"/>
+                                                   Foreground="{DynamicResource TextSecondaryBrush}"/>
                                         <TextBlock Text="107.161.154.161 · 25579"
-                                                   FontSize="9" Foreground="{StaticResource TextDimBrush}"/>
+                                                   FontSize="9" Foreground="{DynamicResource TextDimBrush}"/>
                                     </StackPanel>
                                     <!-- Online -->
                                     <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
@@ -265,20 +248,16 @@
                                                    FontSize="10" Foreground="#3A6A4A"/>
                                         <TextBlock x:Name="ServerPlayers" Text=""
                                                    FontSize="10" FontWeight="SemiBold"
-                                                   Foreground="{StaticResource TextDimBrush}"
+                                                   Foreground="{DynamicResource TextDimBrush}"
                                                    Margin="6,0,0,0"/>
                                     </StackPanel>
                                 </Grid>
                             </Border>
 
                             <!-- SW1 Toggle -->
-                            <Border CornerRadius="8" BorderThickness="1" Padding="3" Margin="0,0,0,10">
-                                <Border.Background>
-                                    <SolidColorBrush Color="#0C0D14"/>
-                                </Border.Background>
-                                <Border.BorderBrush>
-                                    <SolidColorBrush Color="#1A1C2A"/>
-                                </Border.BorderBrush>
+                            <Border CornerRadius="8" BorderThickness="1" Padding="3" Margin="0,0,0,10"
+                                    Background="{DynamicResource BgPrimaryBrush}"
+                                    BorderBrush="{DynamicResource BorderDimBrush}">
                                 <Grid>
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*"/>
@@ -289,49 +268,39 @@
                                     <!-- Modded option -->
                                     <Border x:Name="ModdedToggleOpt" Grid.Column="0"
                                             CornerRadius="6" Cursor="Hand"
+                                            Background="{DynamicResource CardGoldBrush}"
                                             MouseLeftButtonDown="ModdedToggle_Click">
-                                        <Border.Background>
-                                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                                                <GradientStop Color="#1A1400" Offset="0"/>
-                                                <GradientStop Color="#161000" Offset="1"/>
-                                            </LinearGradientBrush>
-                                        </Border.Background>
-                                        <Border BorderBrush="#55C8880A" BorderThickness="1" CornerRadius="6" Padding="10,8">
+                                        <Border BorderBrush="{DynamicResource GoldBorderAlphaBrush}" BorderThickness="1" CornerRadius="6" Padding="10,8">
                                             <StackPanel Orientation="Horizontal">
                                                 <TextBlock Text="⚙" FontSize="18" VerticalAlignment="Center"
-                                                           Margin="0,0,10,0" Foreground="#C8880A"/>
+                                                           Margin="0,0,10,0" Foreground="{DynamicResource GoldBrush}"/>
                                                 <StackPanel VerticalAlignment="Center">
                                                     <TextBlock Text="Modded" FontSize="12" FontWeight="SemiBold"
-                                                               Foreground="#E0C870"/>
+                                                               Foreground="{DynamicResource GoldLightBrush}"/>
                                                     <TextBlock Text="Forge 1.20.1 · 119 модов"
-                                                               FontSize="9" Foreground="#6A6030"/>
+                                                               FontSize="9" Foreground="{DynamicResource TextMutedBrush}"/>
                                                 </StackPanel>
                                             </StackPanel>
                                         </Border>
                                     </Border>
 
                                     <!-- Divider -->
-                                    <Rectangle Grid.Column="1" Fill="#1A1C2A" Margin="0,6"/>
+                                    <Rectangle Grid.Column="1" Fill="{DynamicResource BorderDimBrush}" Margin="0,6"/>
 
                                     <!-- Vanilla option -->
                                     <Border x:Name="VanillaToggleOpt" Grid.Column="2"
                                             CornerRadius="6" Cursor="Hand" Opacity="0.4"
+                                            Background="{DynamicResource CardBlueBrush}"
                                             MouseLeftButtonDown="VanillaToggle_Click">
-                                        <Border.Background>
-                                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                                                <GradientStop Color="#080E18" Offset="0"/>
-                                                <GradientStop Color="#0A1220" Offset="1"/>
-                                            </LinearGradientBrush>
-                                        </Border.Background>
-                                        <Border BorderBrush="#553068A8" BorderThickness="1" CornerRadius="6" Padding="10,8">
+                                        <Border BorderBrush="{DynamicResource BlueBorderAlphaBrush}" BorderThickness="1" CornerRadius="6" Padding="10,8">
                                             <StackPanel Orientation="Horizontal">
                                                 <TextBlock Text="◇" FontSize="18" VerticalAlignment="Center"
-                                                           Margin="0,0,10,0" Foreground="#3D7ABD"/>
+                                                           Margin="0,0,10,0" Foreground="{DynamicResource BlueBrush}"/>
                                                 <StackPanel VerticalAlignment="Center">
                                                     <TextBlock Text="Vanilla" FontSize="12" FontWeight="SemiBold"
-                                                               Foreground="#6090D0"/>
+                                                               Foreground="{DynamicResource BlueTextBrush}"/>
                                                     <TextBlock Text="Fabric 26.1.2 · 3 мода"
-                                                               FontSize="9" Foreground="#304A70"/>
+                                                               FontSize="9" Foreground="{DynamicResource TextMutedBrush}"/>
                                                 </StackPanel>
                                             </StackPanel>
                                         </Border>
@@ -340,13 +309,9 @@
                             </Border>
 
                             <!-- Content card -->
-                            <Border CornerRadius="9" BorderThickness="1" Padding="16">
-                                <Border.Background>
-                                    <SolidColorBrush Color="#090A10"/>
-                                </Border.Background>
-                                <Border.BorderBrush>
-                                    <SolidColorBrush Color="#1A1C2A"/>
-                                </Border.BorderBrush>
+                            <Border CornerRadius="9" BorderThickness="1" Padding="16"
+                                    Background="{DynamicResource ContentCardBgBrush}"
+                                    BorderBrush="{DynamicResource BorderDimBrush}">
                                 <!-- Grid so both panels occupy the same slot and overlap during animation -->
                                 <Grid>
 
@@ -354,13 +319,13 @@
                                     <StackPanel x:Name="ModdedContent">
                                         <StackPanel.RenderTransform><TranslateTransform x:Name="ModdedSlide" X="0"/></StackPanel.RenderTransform>
                                         <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
-                                            <Border Background="#1E1600" BorderBrush="#2E2200" BorderThickness="1"
+                                            <Border Background="{DynamicResource GoldDimBrush}" BorderBrush="{DynamicResource GoldBorderAlphaBrush}" BorderThickness="1"
                                                     CornerRadius="4" Padding="7,2" Margin="0,0,8,0">
                                                 <TextBlock Text="FORGE 1.20.1" FontSize="9" FontWeight="Bold"
-                                                           Foreground="#A87010" FontFamily="Segoe UI"/>
+                                                           Foreground="{DynamicResource GoldBrush}" FontFamily="Segoe UI"/>
                                             </Border>
                                             <TextBlock Text="119 модов · ~350 МБ" FontSize="9"
-                                                       Foreground="{StaticResource TextDimBrush}" VerticalAlignment="Center"/>
+                                                       Foreground="{DynamicResource TextDimBrush}" VerticalAlignment="Center"/>
                                         </StackPanel>
                                         <WrapPanel Margin="0,0,0,10">
                                             <Border Style="{StaticResource ModChip}"><TextBlock Text="Create"         FontSize="9" Foreground="#454A62" FontFamily="Segoe UI"/></Border>
@@ -372,13 +337,13 @@
                                             <Border Style="{StaticResource ModChip}"><TextBlock Text="+113"           FontSize="9" Foreground="#2A2E40" FontFamily="Segoe UI"/></Border>
                                         </WrapPanel>
                                         <TextBlock Text="Зомби-апокалипсис, индустрия, выживание и декор. Моды синхронизируются с CDN-сервера автоматически перед каждым запуском."
-                                                   FontSize="11" Foreground="{StaticResource TextMutedBrush}"
+                                                   FontSize="11" Foreground="{DynamicResource TextMutedBrush}"
                                                    TextWrapping="Wrap" LineHeight="18" Margin="0,0,0,14"/>
                                         <Button x:Name="ModdedPlayBtn" Style="{StaticResource GoldPlayButton}"
                                                 Click="ModdedPlay_Click" IsEnabled="False">
                                             <StackPanel Orientation="Horizontal">
-                                                <TextBlock Text="▶" FontSize="11" Margin="0,0,7,0" VerticalAlignment="Center" Foreground="#1A0F00"/>
-                                                <TextBlock Text="Играть Modded" FontSize="12" FontWeight="Medium" VerticalAlignment="Center" Foreground="#1A0F00"/>
+                                                <TextBlock Text="▶" FontSize="11" Margin="0,0,7,0" VerticalAlignment="Center" Foreground="{DynamicResource GoldButtonFgBrush}"/>
+                                                <TextBlock Text="Играть Modded" FontSize="12" FontWeight="Medium" VerticalAlignment="Center" Foreground="{DynamicResource GoldButtonFgBrush}"/>
                                             </StackPanel>
                                         </Button>
                                     </StackPanel>
@@ -387,13 +352,13 @@
                                     <StackPanel x:Name="VanillaContent" Visibility="Collapsed">
                                         <StackPanel.RenderTransform><TranslateTransform x:Name="VanillaSlide" X="0"/></StackPanel.RenderTransform>
                                         <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
-                                            <Border Background="#0A1220" BorderBrush="#142040" BorderThickness="1"
+                                            <Border Background="{DynamicResource BlueDimBrush}" BorderBrush="{DynamicResource BlueBorderAlphaBrush}" BorderThickness="1"
                                                     CornerRadius="4" Padding="7,2" Margin="0,0,8,0">
                                                 <TextBlock Text="FABRIC 26.1.2" FontSize="9" FontWeight="Bold"
-                                                           Foreground="#3068A8" FontFamily="Segoe UI"/>
+                                                           Foreground="{DynamicResource BlueBrush}" FontFamily="Segoe UI"/>
                                             </Border>
                                             <TextBlock Text="3 мода · ~40 МБ" FontSize="9"
-                                                       Foreground="{StaticResource TextDimBrush}" VerticalAlignment="Center"/>
+                                                       Foreground="{DynamicResource TextDimBrush}" VerticalAlignment="Center"/>
                                         </StackPanel>
                                         <WrapPanel Margin="0,0,0,10">
                                             <Border Style="{StaticResource ModChip}"><TextBlock Text="Sodium"      FontSize="9" Foreground="#454A62" FontFamily="Segoe UI"/></Border>
@@ -401,14 +366,14 @@
                                             <Border Style="{StaticResource ModChip}"><TextBlock Text="Fabric API"  FontSize="9" Foreground="#454A62" FontFamily="Segoe UI"/></Border>
                                         </WrapPanel>
                                         <TextBlock Text="Оптимизированный клиент. FPS-буст от Sodium, шейдеры через Iris. Лёгкий и быстрый запуск."
-                                                   FontSize="11" Foreground="{StaticResource TextMutedBrush}"
+                                                   FontSize="11" Foreground="{DynamicResource TextMutedBrush}"
                                                    TextWrapping="Wrap" LineHeight="18" Margin="0,0,0,14"/>
                                         <StackPanel Orientation="Horizontal">
                                             <Button x:Name="VanillaPlayBtn" Style="{StaticResource BluePlayButton}"
                                                     Click="VanillaPlay_Click" IsEnabled="False">
                                                 <StackPanel Orientation="Horizontal">
-                                                    <TextBlock Text="▶" FontSize="11" Margin="0,0,7,0" VerticalAlignment="Center" Foreground="{StaticResource BlueTextBrush}"/>
-                                                    <TextBlock Text="Играть Vanilla" FontSize="12" FontWeight="Medium" VerticalAlignment="Center" Foreground="{StaticResource BlueTextBrush}"/>
+                                                    <TextBlock Text="▶" FontSize="11" Margin="0,0,7,0" VerticalAlignment="Center" Foreground="{DynamicResource BlueTextBrush}"/>
+                                                    <TextBlock Text="Играть Vanilla" FontSize="12" FontWeight="Medium" VerticalAlignment="Center" Foreground="{DynamicResource BlueTextBrush}"/>
                                                 </StackPanel>
                                             </Button>
                                             <Button Style="{StaticResource BlueOutlineButton}"
@@ -416,7 +381,7 @@
                                                 <StackPanel Orientation="Horizontal">
                                                     <TextBlock Text="🗺" FontSize="12" Margin="0,0,5,0" VerticalAlignment="Center"/>
                                                     <TextBlock Text="Карта" FontSize="12" VerticalAlignment="Center"
-                                                               Foreground="{StaticResource BlueTextBrush}"/>
+                                                               Foreground="{DynamicResource BlueTextBrush}"/>
                                                 </StackPanel>
                                             </Button>
                                         </StackPanel>
@@ -433,13 +398,13 @@
                                   Padding="28,24" VerticalScrollBarVisibility="Auto">
                         <StackPanel MaxWidth="400" HorizontalAlignment="Left">
                             <TextBlock Text="ПРОФИЛЬ" FontSize="10"
-                                       Foreground="{StaticResource TextDimBrush}" Margin="0,0,0,18"/>
+                                       Foreground="{DynamicResource TextDimBrush}" Margin="0,0,0,18"/>
                             <TextBlock Text="Никнейм" FontSize="12"
-                                       Foreground="{StaticResource TextMutedBrush}" Margin="0,0,0,7"/>
+                                       Foreground="{DynamicResource TextMutedBrush}" Margin="0,0,0,7"/>
                             <TextBox x:Name="NickBox" Style="{StaticResource DarkTextBox}" Margin="0,0,0,18"/>
                             <Button Style="{StaticResource GoldButton}" HorizontalAlignment="Left"
                                     Click="SaveProfile_Click">
-                                <TextBlock Text="Сохранить" FontSize="12" FontWeight="Medium" Foreground="#1A0F00"/>
+                                <TextBlock Text="Сохранить" FontSize="12" FontWeight="Medium" Foreground="{DynamicResource GoldButtonFgBrush}"/>
                             </Button>
                         </StackPanel>
                     </ScrollViewer>
@@ -449,22 +414,135 @@
                                   Padding="28,24" VerticalScrollBarVisibility="Auto">
                         <StackPanel MaxWidth="400" HorizontalAlignment="Left">
                             <TextBlock Text="НАСТРОЙКИ" FontSize="10"
-                                       Foreground="{StaticResource TextDimBrush}" Margin="0,0,0,18"/>
-                            <TextBlock FontSize="12" Foreground="{StaticResource TextMutedBrush}" Margin="0,0,0,8">
+                                       Foreground="{DynamicResource TextDimBrush}" Margin="0,0,0,18"/>
+                            <TextBlock FontSize="12" Foreground="{DynamicResource TextMutedBrush}" Margin="0,0,0,8">
                                 <Run Text="Оперативная память: "/>
-                                <Run x:Name="RamLabel" Foreground="{StaticResource GoldBrush}"/>
+                                <Run x:Name="RamLabel" Foreground="{DynamicResource GoldBrush}"/>
                             </TextBlock>
                             <Slider x:Name="RamSlider" Style="{StaticResource RamSlider}"
                                     Minimum="512" Maximum="32768" SmallChange="256" LargeChange="1024"
                                     TickFrequency="256" IsSnapToTickEnabled="True"
                                     ValueChanged="RamSlider_ValueChanged" Margin="0,4,0,22"/>
                             <TextBlock Text="Дополнительные аргументы JVM" FontSize="12"
-                                       Foreground="{StaticResource TextMutedBrush}" Margin="0,0,0,7"/>
+                                       Foreground="{DynamicResource TextMutedBrush}" Margin="0,0,0,7"/>
                             <TextBox x:Name="JavaArgsBox" Style="{StaticResource DarkTextBox}" Margin="0,0,0,18"/>
                             <Button Style="{StaticResource GoldButton}" HorizontalAlignment="Left"
                                     Click="SaveSettings_Click">
-                                <TextBlock Text="Сохранить" FontSize="12" FontWeight="Medium" Foreground="#1A0F00"/>
+                                <TextBlock Text="Сохранить" FontSize="12" FontWeight="Medium"
+                                           Foreground="{DynamicResource GoldButtonFgBrush}"/>
                             </Button>
+
+                            <!-- ── Тема ── -->
+                            <Border Height="1" Background="{DynamicResource BorderDimBrush}" Margin="0,28,0,22"/>
+                            <TextBlock Text="ТЕМА" FontSize="10"
+                                       Foreground="{DynamicResource TextDimBrush}" Margin="0,0,0,14"/>
+                            <WrapPanel x:Name="ThemeSwatchPanel" Margin="0,0,0,16"/>
+
+                            <!-- Цвета -->
+                            <TextBlock Text="ЦВЕТА" FontSize="10"
+                                       Foreground="{DynamicResource TextDimBrush}" Margin="0,0,0,12"/>
+
+                            <!-- Accent 1 -->
+                            <Grid Margin="0,0,0,10">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="70"/>
+                                    <ColumnDefinition Width="28"/>
+                                    <ColumnDefinition Width="8"/>
+                                    <ColumnDefinition Width="90"/>
+                                    <ColumnDefinition Width="8"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="Accent 1" FontSize="11" Grid.Column="0"
+                                           Foreground="{DynamicResource TextMutedBrush}"
+                                           VerticalAlignment="Center"/>
+                                <Border x:Name="AccentPreviewBorder" Grid.Column="1"
+                                        Width="26" Height="26" CornerRadius="5"
+                                        Background="{DynamicResource GoldBrush}"
+                                        BorderBrush="{DynamicResource BorderMidBrush}" BorderThickness="1"/>
+                                <TextBox x:Name="AccentHexBox" Grid.Column="3"
+                                         Style="{StaticResource DarkTextBox}" Padding="8,5"
+                                         TextChanged="AccentHexBox_TextChanged"
+                                         FontFamily="Consolas" FontSize="12"/>
+                                <Button Grid.Column="5" Style="{StaticResource BlueOutlineButton}"
+                                        Padding="10,5" Click="PickAccent1_Click">
+                                    <TextBlock Text="⬛ Выбрать" FontSize="11"
+                                               Foreground="{DynamicResource BlueTextBrush}"/>
+                                </Button>
+                            </Grid>
+
+                            <!-- Accent 2 -->
+                            <Grid Margin="0,0,0,10">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="70"/>
+                                    <ColumnDefinition Width="28"/>
+                                    <ColumnDefinition Width="8"/>
+                                    <ColumnDefinition Width="90"/>
+                                    <ColumnDefinition Width="8"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="Accent 2" FontSize="11" Grid.Column="0"
+                                           Foreground="{DynamicResource TextMutedBrush}"
+                                           VerticalAlignment="Center"/>
+                                <Border x:Name="Accent2PreviewBorder" Grid.Column="1"
+                                        Width="26" Height="26" CornerRadius="5"
+                                        Background="{DynamicResource BlueBrush}"
+                                        BorderBrush="{DynamicResource BorderMidBrush}" BorderThickness="1"/>
+                                <TextBox x:Name="Accent2HexBox" Grid.Column="3"
+                                         Style="{StaticResource DarkTextBox}" Padding="8,5"
+                                         TextChanged="Accent2HexBox_TextChanged"
+                                         FontFamily="Consolas" FontSize="12"/>
+                                <Button Grid.Column="5" Style="{StaticResource BlueOutlineButton}"
+                                        Padding="10,5" Click="PickAccent2_Click">
+                                    <TextBlock Text="⬛ Выбрать" FontSize="11"
+                                               Foreground="{DynamicResource BlueTextBrush}"/>
+                                </Button>
+                            </Grid>
+
+                            <!-- Background -->
+                            <Grid Margin="0,0,0,20">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="70"/>
+                                    <ColumnDefinition Width="28"/>
+                                    <ColumnDefinition Width="8"/>
+                                    <ColumnDefinition Width="90"/>
+                                    <ColumnDefinition Width="8"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="Фон" FontSize="11" Grid.Column="0"
+                                           Foreground="{DynamicResource TextMutedBrush}"
+                                           VerticalAlignment="Center"/>
+                                <Border x:Name="BgPreviewBorder" Grid.Column="1"
+                                        Width="26" Height="26" CornerRadius="5"
+                                        Background="{DynamicResource BgPrimaryBrush}"
+                                        BorderBrush="{DynamicResource BorderMidBrush}" BorderThickness="1"/>
+                                <TextBox x:Name="BgHexBox" Grid.Column="3"
+                                         Style="{StaticResource DarkTextBox}" Padding="8,5"
+                                         TextChanged="BgHexBox_TextChanged"
+                                         FontFamily="Consolas" FontSize="12"/>
+                                <Button Grid.Column="5" Style="{StaticResource BlueOutlineButton}"
+                                        Padding="10,5" Click="PickBg_Click">
+                                    <TextBlock Text="⬛ Выбрать" FontSize="11"
+                                               Foreground="{DynamicResource BlueTextBrush}"/>
+                                </Button>
+                            </Grid>
+
+                            <!-- Save custom preset -->
+                            <TextBlock Text="СОХРАНИТЬ КАК ПРЕСЕТ" FontSize="10"
+                                       Foreground="{DynamicResource TextDimBrush}" Margin="0,0,0,10"/>
+                            <Grid Margin="0,0,0,4">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="8"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBox x:Name="CustomPresetNameBox"
+                                         Style="{StaticResource DarkTextBox}"/>
+                                <Button Grid.Column="2" Style="{StaticResource GoldButton}"
+                                        Padding="14,7" Click="SaveCustomPreset_Click">
+                                    <TextBlock Text="Сохранить" FontSize="11"
+                                               Foreground="{DynamicResource GoldButtonFgBrush}"/>
+                                </Button>
+                            </Grid>
                         </StackPanel>
                     </ScrollViewer>
                 </Grid>
@@ -472,8 +550,8 @@
 
             <!-- Status bar -->
             <Border Grid.Row="2"
-                    Background="{StaticResource StatusBarBrush}"
-                    BorderBrush="{StaticResource BorderDimBrush}"
+                    Background="{DynamicResource StatusBarBrush}"
+                    BorderBrush="{DynamicResource BorderDimBrush}"
                     BorderThickness="0,1,0,0"
                     CornerRadius="0,0,12,12">
                 <Grid Margin="20,7">
@@ -485,10 +563,10 @@
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
                     <TextBlock x:Name="SyncIcon" Grid.Column="0" Text="⟳" FontSize="14"
-                               Foreground="{StaticResource GoldBrush}"
+                               Foreground="{DynamicResource GoldBrush}"
                                VerticalAlignment="Center" Margin="0,0,8,0" Visibility="Collapsed"/>
                     <TextBlock x:Name="StatusLabel" Grid.Column="1" Text="Готово" FontSize="11"
-                               Foreground="{StaticResource TextDimBrush}" VerticalAlignment="Center"/>
+                               Foreground="{DynamicResource TextDimBrush}" VerticalAlignment="Center"/>
                     <ProgressBar x:Name="SyncBar" Grid.Column="2" Height="3" Margin="12,0"
                                  BorderThickness="0" Visibility="Collapsed">
                         <ProgressBar.Foreground>
@@ -502,12 +580,18 @@
                         </ProgressBar.Background>
                     </ProgressBar>
                     <TextBlock x:Name="SyncCountLabel" Grid.Column="3" FontSize="11"
-                               Foreground="{StaticResource TextDimBrush}"
+                               Foreground="{DynamicResource TextDimBrush}"
                                VerticalAlignment="Center" Margin="0,0,14,0" Visibility="Collapsed"/>
                     <TextBlock Grid.Column="4" Text="v1.0.3" FontSize="10"
                                Foreground="#252932" VerticalAlignment="Center"/>
                 </Grid>
             </Border>
+            <!-- Theme transition overlay -->
+            <Border x:Name="ThemeOverlay"
+                    Grid.Row="0" Grid.RowSpan="3"
+                    Background="Black" Opacity="0"
+                    IsHitTestVisible="False"
+                    CornerRadius="12"/>
         </Grid>
     </Border>
 </Window>

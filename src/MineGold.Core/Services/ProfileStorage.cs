@@ -33,6 +33,12 @@ public class ProfileStorage
         set { _data.RamMb = value; Save(); }
     }
 
+    public string ThemeId
+    {
+        get => _data.ThemeId;
+        set { _data.ThemeId = value; Save(); }
+    }
+
     private void Load()
     {
         if (!File.Exists(_path)) return;
@@ -48,5 +54,6 @@ public class ProfileStorage
         public string Username { get; set; } = "Player";
         public string JavaArgs { get; set; } = "";
         public int RamMb { get; set; } = SystemRam.DefaultMb;
+        public string ThemeId { get; set; } = "dark-gold";
     }
 }

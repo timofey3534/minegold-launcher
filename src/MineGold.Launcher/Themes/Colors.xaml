@@ -1,48 +1,60 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
-    <SolidColorBrush x:Key="BgPrimaryBrush"     Color="#0C0E14"/>
-    <SolidColorBrush x:Key="BgSecondaryBrush"   Color="#08090D"/>
-    <SolidColorBrush x:Key="BgCardBrush"        Color="#11141C"/>
-    <SolidColorBrush x:Key="BorderDimBrush"     Color="#181B24"/>
-    <SolidColorBrush x:Key="BorderMidBrush"     Color="#22263A"/>
-    <SolidColorBrush x:Key="GoldBrush"          Color="#E8A81C"/>
-    <SolidColorBrush x:Key="GoldLightBrush"     Color="#F5C84A"/>
-    <SolidColorBrush x:Key="GoldDimBrush"       Color="#2A1F08"/>
+    <!-- Default: Dark Gold (slightly lighter) — overridden at runtime by ThemeService -->
+    <SolidColorBrush x:Key="BgPrimaryBrush"     Color="#111318"/>
+    <SolidColorBrush x:Key="BgSecondaryBrush"   Color="#0D0E13"/>
+    <SolidColorBrush x:Key="BgCardBrush"        Color="#16181F"/>
+    <SolidColorBrush x:Key="BorderDimBrush"     Color="#1E2130"/>
+    <SolidColorBrush x:Key="BorderMidBrush"     Color="#2A2E45"/>
+    <SolidColorBrush x:Key="GoldBrush"          Color="#D49A18"/>
+    <SolidColorBrush x:Key="GoldLightBrush"     Color="#E8B840"/>
+    <SolidColorBrush x:Key="GoldDimBrush"       Color="#241A06"/>
     <SolidColorBrush x:Key="BlueBrush"          Color="#3D7ABD"/>
     <SolidColorBrush x:Key="BlueDimBrush"       Color="#0E1E33"/>
     <SolidColorBrush x:Key="BlueTextBrush"      Color="#6AADDF"/>
-    <SolidColorBrush x:Key="TextPrimaryBrush"   Color="#E8EBF5"/>
-    <SolidColorBrush x:Key="TextSecondaryBrush" Color="#B0B5C8"/>
-    <SolidColorBrush x:Key="TextMutedBrush"     Color="#5A6070"/>
-    <SolidColorBrush x:Key="TextDimBrush"       Color="#363B4E"/>
+    <SolidColorBrush x:Key="TextPrimaryBrush"   Color="#D8DCF0"/>
+    <SolidColorBrush x:Key="TextSecondaryBrush" Color="#A0A8C0"/>
+    <SolidColorBrush x:Key="TextMutedBrush"     Color="#606880"/>
+    <SolidColorBrush x:Key="TextDimBrush"       Color="#404560"/>
     <SolidColorBrush x:Key="GreenBrush"         Color="#4CAF50"/>
+    <SolidColorBrush x:Key="GoldButtonFgBrush"    Color="#1A0F00"/>
+    <SolidColorBrush x:Key="NavActiveGlowBrush"   Color="#12D49A18"/>
+    <Color x:Key="NavActiveGlowColor">#28D49A18</Color>
+    <Color x:Key="NavActiveGlowFadeColor">#00D49A18</Color>
+    <Color x:Key="BlueGlowStartColor">#0E3D7ABD</Color>
+    <SolidColorBrush x:Key="GoldBorderAlphaBrush" Color="#55D49A18"/>
+    <SolidColorBrush x:Key="BlueBorderAlphaBrush" Color="#553D7ABD"/>
+    <SolidColorBrush x:Key="UserPillBgBrush"      Color="#14161E"/>
+    <SolidColorBrush x:Key="UserPillBorderBrush"  Color="#22263A"/>
+    <SolidColorBrush x:Key="ContentCardBgBrush"   Color="#0D0F18"/>
+    <SolidColorBrush x:Key="OuterBorderBrush"     Color="#22263A"/>
 
     <LinearGradientBrush x:Key="WindowBgBrush" StartPoint="0,0" EndPoint="1,1">
-        <GradientStop Color="#0C0E14" Offset="0"/>
-        <GradientStop Color="#0A0C12" Offset="0.5"/>
-        <GradientStop Color="#0D0F16" Offset="1"/>
+        <GradientStop Color="#111318" Offset="0"/>
+        <GradientStop Color="#0E0F15" Offset="0.5"/>
+        <GradientStop Color="#13141A" Offset="1"/>
     </LinearGradientBrush>
 
     <LinearGradientBrush x:Key="SidebarBrush" StartPoint="0,0" EndPoint="0,1">
-        <GradientStop Color="#08090D" Offset="0"/>
-        <GradientStop Color="#0A0C12" Offset="1"/>
+        <GradientStop Color="#0D0E13" Offset="0"/>
+        <GradientStop Color="#0F1015" Offset="1"/>
     </LinearGradientBrush>
 
     <LinearGradientBrush x:Key="TitleBarBrush" StartPoint="0,0" EndPoint="1,0">
-        <GradientStop Color="#07080C" Offset="0"/>
-        <GradientStop Color="#0C0E15" Offset="0.5"/>
-        <GradientStop Color="#07080C" Offset="1"/>
+        <GradientStop Color="#0D0E13" Offset="0"/>
+        <GradientStop Color="#13141A" Offset="0.5"/>
+        <GradientStop Color="#0D0E13" Offset="1"/>
     </LinearGradientBrush>
 
     <LinearGradientBrush x:Key="GoldGradientBrush" StartPoint="0,0" EndPoint="1,0">
-        <GradientStop Color="#E8A81C" Offset="0"/>
-        <GradientStop Color="#F5C84A" Offset="1"/>
+        <GradientStop Color="#D49A18" Offset="0"/>
+        <GradientStop Color="#E8B840" Offset="1"/>
     </LinearGradientBrush>
 
     <LinearGradientBrush x:Key="GoldGradientVBrush" StartPoint="0,0" EndPoint="0,1">
-        <GradientStop Color="#F5C030" Offset="0"/>
-        <GradientStop Color="#C88510" Offset="1"/>
+        <GradientStop Color="#E8B030" Offset="0"/>
+        <GradientStop Color="#B87C0C" Offset="1"/>
     </LinearGradientBrush>
 
     <LinearGradientBrush x:Key="BlueGradientBrush" StartPoint="0,0" EndPoint="1,0">
@@ -56,27 +68,27 @@
     </LinearGradientBrush>
 
     <LinearGradientBrush x:Key="CardGoldBrush" StartPoint="0,0" EndPoint="1,1">
-        <GradientStop Color="#14161E" Offset="0"/>
-        <GradientStop Color="#1C1808" Offset="1"/>
+        <GradientStop Color="#16181F" Offset="0"/>
+        <GradientStop Color="#1E1A10" Offset="1"/>
     </LinearGradientBrush>
 
     <LinearGradientBrush x:Key="CardBlueBrush" StartPoint="0,0" EndPoint="1,1">
-        <GradientStop Color="#11141C" Offset="0"/>
-        <GradientStop Color="#0C1422" Offset="1"/>
+        <GradientStop Color="#16181F" Offset="0"/>
+        <GradientStop Color="#101825" Offset="1"/>
     </LinearGradientBrush>
 
     <LinearGradientBrush x:Key="StatusBarBrush" StartPoint="0,0" EndPoint="1,0">
-        <GradientStop Color="#07080C" Offset="0"/>
-        <GradientStop Color="#0A0C13" Offset="0.5"/>
-        <GradientStop Color="#07080C" Offset="1"/>
+        <GradientStop Color="#0D0E13" Offset="0"/>
+        <GradientStop Color="#10111A" Offset="0.5"/>
+        <GradientStop Color="#0D0E13" Offset="1"/>
     </LinearGradientBrush>
 
-    <RadialGradientBrush x:Key="GoldGlowBrush" Center="0.5,1" RadiusX="0.6" RadiusY="0.4">
-        <GradientStop Color="#30E8A81C" Offset="0"/>
-        <GradientStop Color="#00E8A81C" Offset="1"/>
+    <RadialGradientBrush x:Key="GoldGlowBrush" Center="0.5,1" RadiusX="0.6" RadiusY="0.4" GradientOrigin="0.5,1">
+        <GradientStop Color="#28D49A18" Offset="0"/>
+        <GradientStop Color="#00D49A18" Offset="1"/>
     </RadialGradientBrush>
 
-    <RadialGradientBrush x:Key="BlueGlowBrush" Center="0.5,1" RadiusX="0.6" RadiusY="0.4">
+    <RadialGradientBrush x:Key="BlueGlowBrush" Center="0.5,1" RadiusX="0.6" RadiusY="0.4" GradientOrigin="0.5,1">
         <GradientStop Color="#283D7ABD" Offset="0"/>
         <GradientStop Color="#003D7ABD" Offset="1"/>
     </RadialGradientBrush>

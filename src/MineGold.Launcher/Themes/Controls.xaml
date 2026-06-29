@@ -8,7 +8,7 @@
         <Setter Property="Cursor" Value="Hand"/>
         <Setter Property="Background" Value="Transparent"/>
         <Setter Property="BorderThickness" Value="0"/>
-        <Setter Property="Foreground" Value="{StaticResource TextMutedBrush}"/>
+        <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}"/>
         <Setter Property="FontFamily" Value="Segoe MDL2 Assets"/>
         <Setter Property="FontSize" Value="10"/>
         <Setter Property="Template">
@@ -26,7 +26,7 @@
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
                             <Setter TargetName="Bd" Property="Background" Value="#18FFFFFF"/>
-                            <Setter TargetName="Icon" Property="Foreground" Value="{StaticResource TextSecondaryBrush}"/>
+                            <Setter TargetName="Icon" Property="Foreground" Value="{DynamicResource TextSecondaryBrush}"/>
                         </Trigger>
                         <Trigger Property="IsPressed" Value="True">
                             <Setter TargetName="Bd" Property="Background" Value="#28FFFFFF"/>
@@ -71,13 +71,13 @@
         <Setter Property="FontFamily" Value="Segoe UI"/>
         <Setter Property="FontSize" Value="12"/>
         <Setter Property="FontWeight" Value="Medium"/>
-        <Setter Property="Foreground" Value="#1A0F00"/>
+        <Setter Property="Foreground" Value="{DynamicResource GoldButtonFgBrush}"/>
         <Setter Property="Padding" Value="16,9"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
                     <Border x:Name="Bd"
-                            Background="{StaticResource GoldGradientVBrush}"
+                            Background="{DynamicResource GoldGradientVBrush}"
                             BorderBrush="#40F5C84A"
                             BorderThickness="0,1,0,0"
                             CornerRadius="7"
@@ -106,13 +106,13 @@
         <Setter Property="FontFamily" Value="Segoe UI"/>
         <Setter Property="FontSize" Value="12"/>
         <Setter Property="FontWeight" Value="Medium"/>
-        <Setter Property="Foreground" Value="#1A0F00"/>
+        <Setter Property="Foreground" Value="{DynamicResource GoldButtonFgBrush}"/>
         <Setter Property="Padding" Value="16,9"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
                     <Border x:Name="Bd"
-                            Background="{StaticResource GoldGradientVBrush}"
+                            Background="{DynamicResource GoldGradientVBrush}"
                             BorderBrush="#40F5C84A"
                             BorderThickness="0,1,0,0"
                             CornerRadius="7"
@@ -141,13 +141,13 @@
         <Setter Property="FontFamily" Value="Segoe UI"/>
         <Setter Property="FontSize" Value="12"/>
         <Setter Property="FontWeight" Value="Medium"/>
-        <Setter Property="Foreground" Value="{StaticResource BlueTextBrush}"/>
+        <Setter Property="Foreground" Value="{DynamicResource BlueTextBrush}"/>
         <Setter Property="Padding" Value="16,9"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
                     <Border x:Name="Bd"
-                            Background="{StaticResource BlueGradientVBrush}"
+                            Background="{DynamicResource BlueGradientVBrush}"
                             BorderBrush="#403D7ABD"
                             BorderThickness="0,1,0,0"
                             CornerRadius="7"
@@ -202,7 +202,7 @@
         <Setter Property="Cursor" Value="Hand"/>
         <Setter Property="Background" Value="Transparent"/>
         <Setter Property="BorderThickness" Value="0"/>
-        <Setter Property="Foreground" Value="{StaticResource TextMutedBrush}"/>
+        <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}"/>
         <Setter Property="FontFamily" Value="Segoe UI"/>
         <Setter Property="FontSize" Value="13"/>
         <Setter Property="HorizontalContentAlignment" Value="Left"/>
@@ -220,7 +220,7 @@
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
                             <Setter TargetName="Bd" Property="Background" Value="#0AFFFFFF"/>
-                            <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}"/>
+                            <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}"/>
                         </Trigger>
                         <Trigger Property="IsPressed" Value="True">
                             <Setter TargetName="Bd" Property="Background" Value="#14FFFFFF"/>
@@ -233,12 +233,12 @@
 
     <!-- Active nav -->
     <Style x:Key="NavButtonActive" TargetType="Button" BasedOn="{StaticResource NavButton}">
-        <Setter Property="Foreground" Value="{StaticResource GoldBrush}"/>
+        <Setter Property="Foreground" Value="{DynamicResource GoldBrush}"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
-                    <Border BorderBrush="{StaticResource GoldGradientBrush}" BorderThickness="2,0,0,0">
-                        <Border Background="#12E8A81C">
+                    <Border BorderBrush="{DynamicResource GoldGradientBrush}" BorderThickness="2,0,0,0">
+                        <Border Background="{DynamicResource NavActiveGlowBrush}">
                             <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
                                               VerticalAlignment="Center"
                                               Margin="{TemplateBinding Padding}"/>
@@ -263,10 +263,10 @@
 
     <!-- TextBox -->
     <Style x:Key="DarkTextBox" TargetType="TextBox">
-        <Setter Property="Background" Value="#07080C"/>
-        <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
-        <Setter Property="CaretBrush" Value="{StaticResource GoldBrush}"/>
-        <Setter Property="BorderBrush" Value="{StaticResource BorderMidBrush}"/>
+        <Setter Property="Background" Value="{DynamicResource BgSecondaryBrush}"/>
+        <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
+        <Setter Property="CaretBrush" Value="{DynamicResource GoldBrush}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource BorderMidBrush}"/>
         <Setter Property="BorderThickness" Value="1"/>
         <Setter Property="Padding" Value="10,7"/>
         <Setter Property="FontSize" Value="13"/>
@@ -283,7 +283,7 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsFocused" Value="True">
-                            <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource GoldBrush}"/>
+                            <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource GoldBrush}"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -304,7 +304,7 @@
                                 <Thumb>
                                     <Thumb.Template>
                                         <ControlTemplate TargetType="Thumb">
-                                            <Border Background="#252932" CornerRadius="2"/>
+                                            <Border Background="{DynamicResource BorderMidBrush}" CornerRadius="2"/>
                                         </ControlTemplate>
                                     </Thumb.Template>
                                 </Thumb>
@@ -318,8 +318,8 @@
 
     <!-- Mod chip tag -->
     <Style x:Key="ModChip" TargetType="Border">
-        <Setter Property="Background" Value="#0D0E14"/>
-        <Setter Property="BorderBrush" Value="#1E2130"/>
+        <Setter Property="Background" Value="{DynamicResource BgPrimaryBrush}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource BorderDimBrush}"/>
         <Setter Property="BorderThickness" Value="1"/>
         <Setter Property="CornerRadius" Value="3"/>
         <Setter Property="Padding" Value="6,2"/>
@@ -337,7 +337,7 @@
                                 <RepeatButton Command="Slider.DecreaseLarge">
                                     <RepeatButton.Template>
                                         <ControlTemplate TargetType="RepeatButton">
-                                            <Border Background="{StaticResource GoldGradientBrush}" Height="4" CornerRadius="2"/>
+                                            <Border Background="{DynamicResource GoldGradientBrush}" Height="4" CornerRadius="2"/>
                                         </ControlTemplate>
                                     </RepeatButton.Template>
                                 </RepeatButton>

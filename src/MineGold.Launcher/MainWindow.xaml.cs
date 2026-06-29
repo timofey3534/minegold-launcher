@@ -5,9 +5,12 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
 using System.Windows.Media.Imaging;
+using System.Windows.Shapes;
+using System.Runtime.InteropServices;
 using MineGold.Core.Config;
 using MineGold.Core.Models;
 using MineGold.Core.Services;
+using MineGold.Launcher.Services;
 
 namespace MineGold.Launcher;
 
@@ -18,6 +21,7 @@ public partial class MainWindow : Window
     private readonly ServerStatusService _status = new();
     private readonly UpdateCheckService _updateCheck = new();
     private readonly LaunchService _launch;
+    private readonly ThemeService _theme = new();
 
     private CancellationTokenSource? _launchCts;
     private string? _updateUrl;
@@ -35,6 +39,9 @@ public partial class MainWindow : Window
 
         LoadLogo();
 
+        // Apply saved theme before window is visible
+        _theme.ApplyById(_profile.ThemeId);
+
         // First launch: ask for nick
         if (_profile.Username == "Player")
         {
@@ -44,6 +51,8 @@ public partial class MainWindow : Window
         }
 
         LoadProfile();
+        BuildThemeSwatches();
+        SyncAccentBoxes();
 
         _ = RefreshServerStatusAsync();
         _ = CheckForUpdatesAsync();
@@ -343,6 +352,288 @@ public partial class MainWindow : Window
 
     private void RamSlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e) =>
         RamLabel.Text = $"{(int)e.NewValue} МБ";
+
+    // ─── Theme ──────────────────────────────────────────────────────────────────
+
+    private void ApplyThemeAnimated(MineGold.Core.Models.ThemePreset preset)
+    {
+        var fadeIn = new DoubleAnimation(0, 0.45, TimeSpan.FromMilliseconds(130))
+        {
+            EasingFunction = new CubicEase { EasingMode = EasingMode.EaseIn }
+        };
+        fadeIn.Completed += (_, _) =>
+        {
+            _theme.Apply(preset);
+            BuildThemeSwatches();
+            SyncAccentBoxes();
+            var fadeOut = new DoubleAnimation(0.45, 0, TimeSpan.FromMilliseconds(220))
+            {
+                EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
+            };
+            ThemeOverlay.BeginAnimation(OpacityProperty, fadeOut);
+        };
+        ThemeOverlay.BeginAnimation(OpacityProperty, fadeIn);
+    }
+
+    private void BuildThemeSwatches()
+    {
+        ThemeSwatchPanel.Children.Clear();
+        foreach (var preset in _theme.All)
+            ThemeSwatchPanel.Children.Add(MakeSwatch(preset));
+    }
+
+    private Border MakeSwatch(MineGold.Core.Models.ThemePreset preset)
+    {
+        var isActive = preset.Id == _theme.Current.Id;
+        var bg  = ParseHex(preset.BgBase);
+        var acc = ParseHex(preset.Accent);
+        var a2  = ParseHex(preset.Accent2);
+
+        var dots = new StackPanel
+        {
+            Orientation = Orientation.Horizontal,
+            HorizontalAlignment = HorizontalAlignment.Center,
+            VerticalAlignment = VerticalAlignment.Bottom,
+            Margin = new Thickness(0, 0, 0, 7),
+        };
+        dots.Children.Add(new Ellipse { Width = 9, Height = 9, Fill = new SolidColorBrush(acc), Margin = new Thickness(0, 0, 3, 0) });
+        dots.Children.Add(new Ellipse { Width = 9, Height = 9, Fill = new SolidColorBrush(a2) });
+
+        var nameBlock = new TextBlock
+        {
+            Text = preset.Name, FontSize = 9, FontFamily = new FontFamily("Segoe UI"),
+            HorizontalAlignment = HorizontalAlignment.Center,
+            VerticalAlignment = VerticalAlignment.Top,
+            Margin = new Thickness(3, 7, 3, 0),
+            Foreground = new SolidColorBrush(ParseHex(preset.TextSecondary)),
+            TextTrimming = TextTrimming.CharacterEllipsis,
+        };
+
+        var inner = new Grid();
+        inner.Children.Add(nameBlock);
+        inner.Children.Add(dots);
+
+        var card = new Border
+        {
+            Width = 58, Height = 56, CornerRadius = new CornerRadius(9),
+            Margin = new Thickness(0, 0, 8, 8),
+            Cursor = Cursors.Hand,
+            Background = new SolidColorBrush(bg),
+            BorderThickness = new Thickness(isActive ? 2 : 1),
+            BorderBrush = new SolidColorBrush(isActive
+                ? acc
+                : Color.FromArgb(0x50, acc.R, acc.G, acc.B)),
+            Child = inner,
+            ToolTip = preset.Name,
+        };
+
+        card.MouseLeftButtonUp += (_, _) =>
+        {
+            ApplyThemeAnimated(preset);
+            _profile.ThemeId = preset.Id;
+        };
+        card.MouseEnter += (_, _) => card.Opacity = 0.80;
+        card.MouseLeave += (_, _) => card.Opacity = 1.0;
+
+        return card;
+    }
+
+    private static Color ParseHex(string hex)
+    {
+        hex = hex.TrimStart('#');
+        return hex.Length >= 6
+            ? Color.FromRgb(
+                Convert.ToByte(hex[..2], 16),
+                Convert.ToByte(hex[2..4], 16),
+                Convert.ToByte(hex[4..6], 16))
+            : Colors.Gray;
+    }
+
+    private void SyncAccentBoxes()
+    {
+        var c = _theme.Current;
+        _suppressAccentChange = true;
+        AccentHexBox.Text  = c.Accent;
+        Accent2HexBox.Text = c.Accent2;
+        BgHexBox.Text      = c.BgBase;
+        _suppressAccentChange = false;
+    }
+
+    private bool _suppressAccentChange;
+
+    private void AccentHexBox_TextChanged(object sender, TextChangedEventArgs e)
+    {
+        if (_suppressAccentChange) return;
+        ApplyHexChange(AccentHexBox.Text, AccentPreviewBorder, hex =>
+        {
+            var copy = ShallowCopy(_theme.Current);
+            copy.Accent    = hex;
+            copy.AccentGlow = LightenHex(hex, 40);
+            copy.AccentDim  = DarkenHex(hex, 60);
+            _theme.Apply(copy);
+        });
+    }
+
+    private void Accent2HexBox_TextChanged(object sender, TextChangedEventArgs e)
+    {
+        if (_suppressAccentChange) return;
+        ApplyHexChange(Accent2HexBox.Text, Accent2PreviewBorder, hex =>
+        {
+            var copy = ShallowCopy(_theme.Current);
+            copy.Accent2     = hex;
+            copy.Accent2Glow = LightenHex(hex, 30);
+            copy.Accent2Dim  = DarkenHex(hex, 60);
+            _theme.Apply(copy);
+        });
+    }
+
+    private void BgHexBox_TextChanged(object sender, TextChangedEventArgs e)
+    {
+        if (_suppressAccentChange) return;
+        ApplyHexChange(BgHexBox.Text, BgPreviewBorder, hex =>
+        {
+            var copy = ShallowCopy(_theme.Current);
+            // Derive bg variants by offsetting from base
+            var (r, g, b) = HexComponents(hex);
+            copy.BgBase    = hex;
+            copy.BgSidebar = OffsetHex(r - 4, g - 4, b - 4);
+            copy.BgSurface = OffsetHex(r + 5, g + 5, b + 5);
+            copy.BgCard    = OffsetHex(r + 5, g + 5, b + 5);
+            copy.BgInput   = copy.BgSurface;
+            copy.BorderSubtle = OffsetHex(r + 13, g + 14, b + 22);
+            copy.BorderMedium = OffsetHex(r + 25, g + 28, b + 43);
+            copy.NavSelected  = OffsetHex(r + 9, g + 10, b + 18);
+            _theme.Apply(copy);
+        });
+    }
+
+    private static void ApplyHexChange(string raw, Border preview, Action<string> apply)
+    {
+        var hex = raw.Trim();
+        if (hex.Length < 6) return;
+        if (!hex.StartsWith('#')) hex = "#" + hex;
+        if (hex.Length != 7) return;
+        try
+        {
+            preview.Background = new SolidColorBrush(ParseHex(hex));
+            apply(hex);
+        }
+        catch { }
+    }
+
+    private void PickAccent1_Click(object sender, RoutedEventArgs e) =>
+        PickColor(AccentHexBox, AccentPreviewBorder);
+
+    private void PickAccent2_Click(object sender, RoutedEventArgs e) =>
+        PickColor(Accent2HexBox, Accent2PreviewBorder);
+
+    private void PickBg_Click(object sender, RoutedEventArgs e) =>
+        PickColor(BgHexBox, BgPreviewBorder);
+
+    // ── Win32 CHOOSECOLOR dialog (no WinForms dependency) ────────────────────
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct CHOOSECOLOR
+    {
+        public int    lStructSize;
+        public IntPtr hwndOwner;
+        public IntPtr hInstance;
+        public int    rgbResult;
+        public IntPtr lpCustColors;
+        public int    Flags;
+        public IntPtr lCustData;
+        public IntPtr lpfnHook;
+        public IntPtr lpTemplateName;
+    }
+
+    [DllImport("comdlg32.dll")] private static extern bool ChooseColor(ref CHOOSECOLOR cc);
+    [DllImport("user32.dll")]   private static extern IntPtr GetForegroundWindow();
+
+    private static readonly int[] _customColors = new int[16];
+
+    private void PickColor(TextBox hexBox, Border preview)
+    {
+        var current = Colors.Gray;
+        try { current = ParseHex(hexBox.Text.Trim()); } catch { }
+
+        var initColor = (current.B << 16) | (current.G << 8) | current.R; // BGR
+
+        var handle = GCHandle.Alloc(_customColors, GCHandleType.Pinned);
+        try
+        {
+            var cc = new CHOOSECOLOR
+            {
+                lStructSize  = Marshal.SizeOf<CHOOSECOLOR>(),
+                hwndOwner    = new System.Windows.Interop.WindowInteropHelper(this).Handle,
+                rgbResult    = initColor,
+                lpCustColors = handle.AddrOfPinnedObject(),
+                Flags        = 0x00000003, // CC_RGBINIT | CC_FULLOPEN
+            };
+            if (ChooseColor(ref cc))
+            {
+                var r = (byte)(cc.rgbResult & 0xFF);
+                var g = (byte)((cc.rgbResult >> 8) & 0xFF);
+                var b = (byte)((cc.rgbResult >> 16) & 0xFF);
+                hexBox.Text = $"#{r:X2}{g:X2}{b:X2}";
+            }
+        }
+        finally { handle.Free(); }
+    }
+
+    private static (int r, int g, int b) HexComponents(string hex)
+    {
+        var c = ParseHex(hex);
+        return (c.R, c.G, c.B);
+    }
+
+    private static string OffsetHex(int r, int g, int b) =>
+        $"#{Clamp(r):X2}{Clamp(g):X2}{Clamp(b):X2}";
+
+    private void SaveCustomPreset_Click(object sender, RoutedEventArgs e)
+    {
+        var name = CustomPresetNameBox.Text.Trim();
+        if (string.IsNullOrEmpty(name)) return;
+
+        var preset = ShallowCopy(_theme.Current);
+        preset.Id      = "custom-" + Guid.NewGuid().ToString("N")[..8];
+        preset.Name    = name;
+        preset.BuiltIn = false;
+        _theme.SaveCustom(preset);
+        _profile.ThemeId = preset.Id;
+        CustomPresetNameBox.Text = "";
+        BuildThemeSwatches();
+        StatusLabel.Text = $"Пресет «{name}» сохранён";
+    }
+
+    private static MineGold.Core.Models.ThemePreset ShallowCopy(MineGold.Core.Models.ThemePreset src) =>
+        new()
+        {
+            Id = src.Id, Name = src.Name, BuiltIn = src.BuiltIn,
+            BgBase = src.BgBase, BgSurface = src.BgSurface,
+            BgSidebar = src.BgSidebar, BgInput = src.BgInput, BgCard = src.BgCard,
+            Accent = src.Accent, AccentDim = src.AccentDim,
+            AccentGlow = src.AccentGlow, AccentText = src.AccentText,
+            Accent2 = src.Accent2, Accent2Dim = src.Accent2Dim,
+            Accent2Glow = src.Accent2Glow, Accent2Text = src.Accent2Text,
+            TextPrimary = src.TextPrimary, TextSecondary = src.TextSecondary,
+            TextMuted = src.TextMuted, TextDim = src.TextDim,
+            BorderSubtle = src.BorderSubtle, BorderMedium = src.BorderMedium,
+            NavSelected = src.NavSelected,
+        };
+
+    private static string LightenHex(string hex, int amount)
+    {
+        var c = ParseHex(hex);
+        return $"#{Clamp(c.R + amount):X2}{Clamp(c.G + amount):X2}{Clamp(c.B + amount):X2}";
+    }
+
+    private static string DarkenHex(string hex, int amount)
+    {
+        var c = ParseHex(hex);
+        return $"#{Clamp(c.R - amount):X2}{Clamp(c.G - amount):X2}{Clamp(c.B - amount):X2}";
+    }
+
+    private static int Clamp(int v) => Math.Clamp(v, 0, 255);
 
     private void EditName_Click(object sender, MouseButtonEventArgs e)
     {
