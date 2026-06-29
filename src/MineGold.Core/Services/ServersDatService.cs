@@ -18,15 +18,17 @@ public static class ServersDatService
             ? ReadServers(path)
             : [];
 
+        const string displayName = "MineGold Lobby";
+
         // Обновляем если уже есть, иначе добавляем первым
         var existing = servers.FirstOrDefault(s => s.Ip == ip);
         if (existing != null)
         {
-            existing.Name = server.Name;
+            existing.Name = displayName;
         }
         else
         {
-            servers.Insert(0, new NbtServer { Name = server.Name, Ip = ip });
+            servers.Insert(0, new NbtServer { Name = displayName, Ip = ip });
         }
 
         WriteServers(path, servers);
