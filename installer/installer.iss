@@ -1,5 +1,5 @@
 #define AppName "MineGold Launcher"
-#define AppVersion "1.0.3"
+#define AppVersion "1.0.4"
 #define AppPublisher "MineGold"
 #define AppExeName "MineGoldLauncher.exe"
 #define SourceDir "..\publish-folder"
