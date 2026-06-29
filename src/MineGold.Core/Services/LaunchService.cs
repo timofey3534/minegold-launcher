@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using CmlLib.Core;
 using CmlLib.Core.Auth;
 using CmlLib.Core.ModLoaders.FabricMC;
@@ -8,6 +9,7 @@ namespace MineGold.Core.Services;
 
 public class LaunchService
 {
+    private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromMinutes(10) };
     private readonly ProfileStorage _profile;
 
     public LaunchService(ProfileStorage profile) => _profile = profile;
@@ -25,8 +27,6 @@ public class LaunchService
         launcher.FileProgressChanged += (_, e) =>
             statusProgress?.Report($"Скачиваю: {e.Name} ({e.ProgressedTasks}/{e.TotalTasks})");
 
-        statusProgress?.Report("Подготовка...");
-
         string version;
 
         if (server.FabricVersion != null)
@@ -39,8 +39,22 @@ public class LaunchService
         }
         else if (server.ForgeVersion != null)
         {
+            // In CmlLib 4.0, Forge is not in Mojang's version manifest.
+            // We install vanilla first, then run the Forge installer jar
+            // which creates the version folder, then BuildProcessAsync directly.
+            statusProgress?.Report("Установка Minecraft 1.20.1...");
+            await launcher.InstallAsync(server.MinecraftVersion, ct);
+
+            var forgeVersionDir = Path.Combine(gamePath.BasePath, "versions", server.ForgeVersion);
+            if (!IsForgeInstalled(forgeVersionDir))
+            {
+                statusProgress?.Report("Установка Forge (первый запуск, ~2 мин)...");
+                await InstallForgeAsync(gamePath.BasePath, server.MinecraftVersion,
+                    ExtractForgeNumber(server.ForgeVersion), statusProgress, ct);
+            }
+
             version = server.ForgeVersion;
-            await launcher.InstallAsync(version, ct);
+            // Don't call InstallAsync for forge — the forge installer handled libraries
         }
         else
         {
@@ -63,6 +77,90 @@ public class LaunchService
         process.Start();
         statusProgress?.Report("Minecraft запущен");
     }
+
+    // ─── Forge helpers ───────────────────────────────────────────────────────────
+
+    private static bool IsForgeInstalled(string forgeVersionDir)
+    {
+        if (!Directory.Exists(forgeVersionDir)) return false;
+        // Forge is installed if there's a .json version file
+        return Directory.GetFiles(forgeVersionDir, "*.json").Length > 0;
+    }
+
+    // "1.20.1-forge-47.2.0" → "47.2.0"
+    private static string ExtractForgeNumber(string forgeVersion)
+    {
+        var parts = forgeVersion.Split('-');
+        return parts.Length >= 3 ? parts[^1] : forgeVersion;
+    }
+
+    private static async Task InstallForgeAsync(
+        string gameDir, string mcVersion, string forgeNumber,
+        IProgress<string>? progress, CancellationToken ct)
+    {
+        var installerUrl = $"https://maven.minecraftforge.net/net/minecraftforge/forge/" +
+                           $"{mcVersion}-{forgeNumber}/forge-{mcVersion}-{forgeNumber}-installer.jar";
+
+        var installerJar = Path.Combine(Path.GetTempPath(), $"forge-{mcVersion}-{forgeNumber}-installer.jar");
+
+        if (!File.Exists(installerJar))
+        {
+            progress?.Report("Скачиваю Forge installer...");
+            var bytes = await Http.GetByteArrayAsync(installerUrl, ct);
+            await File.WriteAllBytesAsync(installerJar, bytes, ct);
+        }
+
+        progress?.Report("Запускаю Forge installer...");
+
+        var java = FindJava(gameDir);
+        var psi = new ProcessStartInfo(java,
+                $"-jar \"{installerJar}\" --installClient")
+        {
+            UseShellExecute = false,
+            CreateNoWindow = true,
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+            WorkingDirectory = gameDir,
+        };
+
+        using var proc = Process.Start(psi)
+            ?? throw new Exception("Не удалось запустить Forge installer");
+
+        _ = proc.StandardOutput.ReadToEndAsync(ct);
+        _ = proc.StandardError.ReadToEndAsync(ct);
+
+        await proc.WaitForExitAsync(ct);
+
+        if (proc.ExitCode != 0)
+            throw new Exception($"Forge installer завершился с кодом {proc.ExitCode}. " +
+                                "Убедитесь что Java 17+ установлена.");
+    }
+
+    // Find java: prefer CmlLib's downloaded runtime, then PATH
+    private static string FindJava(string gameDir)
+    {
+        // CmlLib 4.0 downloads Java to runtime/ in the game directory
+        var runtimeBase = Path.Combine(gameDir, "runtime");
+        if (Directory.Exists(runtimeBase))
+        {
+            foreach (var javaExe in Directory.GetFiles(runtimeBase, "java.exe", SearchOption.AllDirectories))
+                return javaExe;
+            foreach (var javaExe in Directory.GetFiles(runtimeBase, "java", SearchOption.AllDirectories))
+                return javaExe;
+        }
+
+        // Also check JAVA_HOME
+        var javaHome = Environment.GetEnvironmentVariable("JAVA_HOME");
+        if (!string.IsNullOrEmpty(javaHome))
+        {
+            var javaExe = Path.Combine(javaHome, "bin", "java.exe");
+            if (File.Exists(javaExe)) return javaExe;
+        }
+
+        return "java"; // fallback to PATH
+    }
+
+    // ─── Helpers ─────────────────────────────────────────────────────────────────
 
     private static List<MArgument> ParseJvmArgs(string raw)
     {

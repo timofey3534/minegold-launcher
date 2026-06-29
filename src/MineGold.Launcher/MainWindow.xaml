@@ -296,7 +296,7 @@
                                                 <GradientStop Color="#161000" Offset="1"/>
                                             </LinearGradientBrush>
                                         </Border.Background>
-                                        <Border BorderBrush="#C8880A55" BorderThickness="1" CornerRadius="6" Padding="10,8">
+                                        <Border BorderBrush="#55C8880A" BorderThickness="1" CornerRadius="6" Padding="10,8">
                                             <StackPanel Orientation="Horizontal">
                                                 <TextBlock Text="⚙" FontSize="18" VerticalAlignment="Center"
                                                            Margin="0,0,10,0" Foreground="#C8880A"/>
@@ -323,7 +323,7 @@
                                                 <GradientStop Color="#0A1220" Offset="1"/>
                                             </LinearGradientBrush>
                                         </Border.Background>
-                                        <Border BorderBrush="#3068A855" BorderThickness="1" CornerRadius="6" Padding="10,8">
+                                        <Border BorderBrush="#553068A8" BorderThickness="1" CornerRadius="6" Padding="10,8">
                                             <StackPanel Orientation="Horizontal">
                                                 <TextBlock Text="◇" FontSize="18" VerticalAlignment="Center"
                                                            Margin="0,0,10,0" Foreground="#3D7ABD"/>

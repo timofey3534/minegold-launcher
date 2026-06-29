@@ -204,7 +204,33 @@ def sync_list(slugs: list[tuple[str, str | None]] | list[str],
     print(f"  ✓ manifest: {manifest_path}  ({len(entries)} файлов)")
 
 
+LOCK_FILE = DATA_DIR / ".last_update"
+MIN_INTERVAL_HOURS = 23  # не запускаться чаще одного раза в 23 часа
+
+
+def should_run() -> bool:
+    """Возвращает True если прошло достаточно времени с последнего запуска."""
+    if not LOCK_FILE.exists():
+        return True
+    try:
+        last = float(LOCK_FILE.read_text().strip())
+        elapsed_h = (time.time() - last) / 3600
+        if elapsed_h < MIN_INTERVAL_HOURS:
+            print(f"Последнее обновление {elapsed_h:.1f}ч назад, пропускаю (порог: {MIN_INTERVAL_HOURS}ч).")
+            return False
+    except Exception:
+        pass
+    return True
+
+
+def mark_done():
+    LOCK_FILE.write_text(str(time.time()))
+
+
 def main():
+    if not should_run():
+        return
+
     print("=" * 55)
     print(f"  MineGold Mod Updater  {time.strftime('%Y-%m-%d %H:%M:%S UTC', time.gmtime())}")
     print("=" * 55)
@@ -228,6 +254,7 @@ def main():
     else:
         print("  (в разработке, пропускаю)")
 
+    mark_done()
     print("\nГотово.\n")
 
 
