@@ -113,8 +113,9 @@ public class LaunchService
         progress?.Report("Запускаю Forge installer...");
 
         var java = FindJava(gameDir);
+        // Pass gameDir explicitly: without it, Forge installs into %APPDATA%/.minecraft
         var psi = new ProcessStartInfo(java,
-                $"-jar \"{installerJar}\" --installClient")
+                $"-jar \"{installerJar}\" --installClient \"{gameDir}\"")
         {
             UseShellExecute = false,
             CreateNoWindow = true,
@@ -126,14 +127,20 @@ public class LaunchService
         using var proc = Process.Start(psi)
             ?? throw new Exception("Не удалось запустить Forge installer");
 
-        _ = proc.StandardOutput.ReadToEndAsync(ct);
-        _ = proc.StandardError.ReadToEndAsync(ct);
+        var stdout = proc.StandardOutput.ReadToEndAsync(ct);
+        var stderr = proc.StandardError.ReadToEndAsync(ct);
 
         await proc.WaitForExitAsync(ct);
 
         if (proc.ExitCode != 0)
-            throw new Exception($"Forge installer завершился с кодом {proc.ExitCode}. " +
-                                "Убедитесь что Java 17+ установлена.");
+        {
+            var err = await stderr;
+            var out_ = await stdout;
+            var details = string.IsNullOrWhiteSpace(err) ? out_ : err;
+            throw new Exception(
+                $"Forge installer завершился с кодом {proc.ExitCode}.\n\n" +
+                $"{details.Trim().Split('\n')[^1]}");
+        }
     }
 
     // Find java: prefer CmlLib's downloaded runtime, then PATH
