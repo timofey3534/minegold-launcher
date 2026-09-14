@@ -299,7 +299,7 @@
                                                 <StackPanel VerticalAlignment="Center">
                                                     <TextBlock Text="Vanilla" FontSize="12" FontWeight="SemiBold"
                                                                Foreground="{DynamicResource BlueTextBrush}"/>
-                                                    <TextBlock Text="Fabric 26.1.2 · 3 мода"
+                                                    <TextBlock Text="Fabric 26.2 · 3 мода"
                                                                FontSize="9" Foreground="{DynamicResource TextMutedBrush}"/>
                                                 </StackPanel>
                                             </StackPanel>
@@ -354,7 +354,7 @@
                                         <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
                                             <Border Background="{DynamicResource BlueDimBrush}" BorderBrush="{DynamicResource BlueBorderAlphaBrush}" BorderThickness="1"
                                                     CornerRadius="4" Padding="7,2" Margin="0,0,8,0">
-                                                <TextBlock Text="FABRIC 26.1.2" FontSize="9" FontWeight="Bold"
+                                                <TextBlock Text="FABRIC 26.2" FontSize="9" FontWeight="Bold"
                                                            Foreground="{DynamicResource BlueBrush}" FontFamily="Segoe UI"/>
                                             </Border>
                                             <TextBlock Text="3 мода · ~40 МБ" FontSize="9"

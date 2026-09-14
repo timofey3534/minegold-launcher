@@ -18,18 +18,18 @@ from pathlib import Path
 CDN_HOST = os.environ.get("CDN_HOST", "https://amd.dedyn.io:13377")
 DATA_DIR  = Path("/data")          # docker volume, nginx раздаёт отсюда
 
-# ── Vanilla (Fabric 1.21.4) ──────────────────────────────────────────────────
-VANILLA_GAME_VERSION = "26.1.2"
+# ── Vanilla (Fabric 26.2) ──────────────────────────────────────────────────
+VANILLA_GAME_VERSION = "26.2"
 VANILLA_LOADER       = "fabric"
 VANILLA_MODS_DIR     = DATA_DIR / "vanilla" / "mods"
 VANILLA_MANIFEST     = DATA_DIR / "vanilla" / "mods-manifest.json"
 VANILLA_BASE_URL     = f"{CDN_HOST}/vanilla/mods"
 
 # slug → требуемый префикс version_number (None = последняя)
-# Iris 1.10.9 требует Sodium 0.8.x; sodium 0.8.12+mc26.1.2 — последняя совместимая
+# Iris 1.11.x требует Sodium 0.9.x — пин не нужен, берём последнюю
 VANILLA_MODS: list[tuple[str, str | None]] = [
     ("fabric-api", None),
-    ("sodium",     "0.8."),  # ищем последнюю 0.8.x по filename
+    ("sodium",     None),
     ("iris",       None),
     # ("slug", None),  — добавляй сюда
 ]

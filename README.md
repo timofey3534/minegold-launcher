@@ -4,7 +4,7 @@ WPF-лаунчер для серверов MineGold. Собирает Forge/Fabr
 
 ## Функции
 
-- Лобби с двумя серверами: **MineGold Modded** (Forge 1.20.1) и **MineGold Vanilla** (Fabric 26.1.2)
+- Лобби с двумя серверами: **MineGold Modded** (Forge 1.20.1) и **MineGold Vanilla** (Fabric 26.2)
 - Автосинхронизация модов и шейдеров перед запуском (MD5-проверка, скачиваются только изменения)
 - Проверка обновлений лаунчера при старте
 - Пинг серверов и отображение онлайна
@@ -72,7 +72,7 @@ https://amd.dedyn.io:13377/
 │   ├── mods/               ← .jar файлы Forge 1.20.1
 │   └── mods-manifest.json  ← { "files": [{ filename, url, md5, size }] }
 └── vanilla/
-    ├── mods/               ← .jar файлы Fabric 26.1.2
+    ├── mods/               ← .jar файлы Fabric 26.2
     ├── mods-manifest.json
     ├── shaderpacks/        ← .zip шейдеры
     └── shaderpacks-manifest.json
