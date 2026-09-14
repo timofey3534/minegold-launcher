@@ -62,12 +62,12 @@ $env:MINEGOLD_SSH_PASS = "пароль"
 3. Копирует их в docker volume контейнера `minegold-updater` (`/data/<server>/mods/`)
 4. Запускает Python внутри контейнера — пересчитывает MD5 и записывает `mods-manifest.json`
 5. Чистит временные файлы
-6. Проверяет доступность манифеста через CDN (`http://185.69.121.200:13377`)
+6. Проверяет доступность манифеста через CDN (`https://amd.dedyn.io:13377`)
 
 ### Структура CDN
 
 ```
-http://185.69.121.200:13377/
+https://amd.dedyn.io:13377/
 ├── modded/
 │   ├── mods/               ← .jar файлы Forge 1.20.1
 │   └── mods-manifest.json  ← { "files": [{ filename, url, md5, size }] }
@@ -111,7 +111,7 @@ server-tools/
 Чтобы лаунчер показывал кнопку «Скачать», положи на сервер файл:
 
 ```
-http://185.69.121.200:13377/launcher/version.json
+https://amd.dedyn.io:13377/launcher/version.json
 ```
 
 Формат:

@@ -15,7 +15,7 @@ from pathlib import Path
 
 # ─── НАСТРОЙКИ ───────────────────────────────────────────────────────────────
 
-CDN_HOST = "http://185.69.121.200:13377"
+CDN_HOST = os.environ.get("CDN_HOST", "https://amd.dedyn.io:13377")
 DATA_DIR  = Path("/data")          # docker volume, nginx раздаёт отсюда
 
 # ── Vanilla (Fabric 1.21.4) ──────────────────────────────────────────────────
@@ -169,7 +169,7 @@ def sync_one(slug: str, game_version: str, loader: str,
 
     return {
         "filename": filename,
-        "url": f"{base_url}/{filename}",
+        "url": f"{base_url}/{urllib.parse.quote(filename)}",
         "md5": md5(dest),
         "size": dest.stat().st_size,
         "version_id": ver["id"],

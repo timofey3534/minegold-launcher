@@ -17,7 +17,7 @@ public class UpdateCheckService
     {
         try
         {
-            var json = await Http.GetStringAsync("http://185.69.121.200:13377/launcher/version.json", ct);
+            var json = await Http.GetStringAsync("https://amd.dedyn.io:13377/launcher/version.json", ct);
             var info = JsonSerializer.Deserialize<VersionManifest>(json, JsonOpts);
             if (info is null) return null;
 

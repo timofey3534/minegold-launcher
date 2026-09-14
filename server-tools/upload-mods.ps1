@@ -24,9 +24,12 @@ $ErrorActionPreference = "Stop"
 
 # ── Настройки ────────────────────────────────────────────────────────────────
 
-$SSH_HOST   = "root@185.69.121.200"
-$SSH_KEY    = "ssh-ed25519 255 SHA256:dZVZu01+JPdrxB5ntA0uwFpa8LelP+t/wihz1hNNUSA"
-$CDN_HOST   = "http://185.69.121.200:13377"
+$SSH_HOST   = "root@138.124.5.20"
+# Отпечаток хоста нового сервера неизвестен — при первом подключении plink покажет
+# fingerprint, сверь и впиши сюда (формат "ssh-ed25519 255 SHA256:...").
+# Пока пусто — проверка hostkey отключена.
+$SSH_KEY    = ""
+$CDN_HOST   = "https://amd.dedyn.io:13377"
 $CONTAINER  = "minegold-updater"
 $REMOTE_TMP = "/tmp/mg-upload"
 
@@ -69,17 +72,12 @@ Write-Host ""
 
 # ── Общие параметры plink/pscp ───────────────────────────────────────────────
 
-$plinkArgs = @(
-    "-ssh",
-    "-hostkey", $SSH_KEY,
-    "-pw",      $SSH_PASS,
-    "-batch",   $SSH_HOST
-)
-$pscpBase  = @(
-    "-hostkey", $SSH_KEY,
-    "-pw",      $SSH_PASS,
-    "-batch"
-)
+$plinkArgs = @("-ssh")
+if ($SSH_KEY) { $plinkArgs += @("-hostkey", $SSH_KEY) }
+$plinkArgs += @("-pw", $SSH_PASS, "-batch", $SSH_HOST)
+$pscpBase  = @()
+if ($SSH_KEY) { $pscpBase += @("-hostkey", $SSH_KEY) }
+$pscpBase  += @("-pw", $SSH_PASS, "-batch")
 
 function Run-Remote([string]$cmd) {
     $out = & plink @plinkArgs $cmd 2>&1
@@ -131,7 +129,7 @@ Write-Host "      OK"
 Write-Host "[4/4] Генерирую mods-manifest.json..." -ForegroundColor Yellow
 
 $genScript = @"
-import hashlib, json, time
+import hashlib, json, time, urllib.parse
 from pathlib import Path
 
 mods_dir = Path('/data/$Server/mods')
@@ -149,7 +147,7 @@ entries = []
 for jar in sorted(mods_dir.glob('*.jar')):
     entries.append({
         'filename': jar.name,
-        'url': f'{base_url}/{jar.name}',
+        'url': f'{base_url}/{urllib.parse.quote(jar.name)}',
         'md5': md5(jar),
         'size': jar.stat().st_size,
     })
