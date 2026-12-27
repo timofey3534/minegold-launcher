@@ -1,10 +1,13 @@
 # MineGold Launcher
 
-WPF-лаунчер для серверов MineGold. Собирает Forge/Fabric окружение, синхронизирует моды с финского CDN-сервера и запускает Minecraft.
+Лаунчер для серверов MineGold. Собирает NeoForge/Fabric окружение, синхронизирует моды с CDN-сервера и запускает Minecraft.
+
+- Windows: WPF-версия (`src/MineGold.Launcher`)
+- Linux (Arch): Avalonia-версия (`src/MineGold.Avalonia`, ветка `avalonia`) — тот же функционал
 
 ## Функции
 
-- Лобби с двумя серверами: **MineGold Modded** (Forge 1.20.1) и **MineGold Vanilla** (Fabric 26.2)
+- Лобби с двумя серверами: **MineGold Modded** (NeoForge 1.21.1, 197 модов) и **MineGold Vanilla** (Fabric 26.2)
 - Автосинхронизация модов и шейдеров перед запуском (MD5-проверка, скачиваются только изменения)
 - Проверка обновлений лаунчера при старте
 - Пинг серверов и отображение онлайна
@@ -12,15 +15,32 @@ WPF-лаунчер для серверов MineGold. Собирает Forge/Fabr
 
 ## Требования
 
-- Windows 10/11
-- .NET 8 Desktop Runtime
-- Java 17+ (для Minecraft)
+- Windows 10/11 или Linux (Arch, X11/Wayland)
+- Java 21+ (для Minecraft, на Arch: `sudo pacman -S jdk21-openjdk`)
+
+Лаунчер self-contained — .NET ставить не нужно (рантайм внутри).
 
 ## Сборка
+
+Windows (WPF):
 
 ```
 dotnet build src/MineGold.Launcher/MineGold.Launcher.csproj
 ```
+
+Linux (Avalonia, ветка `avalonia`):
+
+```
+dotnet publish src/MineGold.Avalonia/MineGold.Avalonia.csproj -c Release -r linux-x64 --self-contained
+```
+
+Установка на Arch:
+
+```
+sh installer/linux/install.sh
+```
+
+Зависимости установки: `curl`, `unzip`, Java 17+. Данные игры: `~/.config/MineGold`.
 
 ---
 
@@ -34,9 +54,9 @@ dotnet build src/MineGold.Launcher/MineGold.Launcher.csproj
 
 ### Использование
 
-**Обновить modded-моды** (папка по умолчанию: `../mods/`):
+**Обновить neoforge-моды** (сборка нового сезона 1.21.1):
 ```powershell
-.\server-tools\upload-mods.ps1
+.\server-tools\upload-mods.ps1 -ModsDir "C:\Dev\MineGold_Client\mods" -Server neoforge
 ```
 
 **Указать папку явно:**
@@ -68,14 +88,20 @@ $env:MINEGOLD_SSH_PASS = "пароль"
 
 ```
 https://amd.dedyn.io:13377/
-├── modded/
-│   ├── mods/               ← .jar файлы Forge 1.20.1
-│   └── mods-manifest.json  ← { "files": [{ filename, url, md5, size }] }
-└── vanilla/
-    ├── mods/               ← .jar файлы Fabric 26.2
-    ├── mods-manifest.json
-    ├── shaderpacks/        ← .zip шейдеры
-    └── shaderpacks-manifest.json
+├── neoforge/
+│   ├── mods/               ← .jar файлы NeoForge 1.21.1 (197 модов)
+│   ├── mods-manifest.json  ← { "files": [{ filename, url, md5, size }] }
+│   ├── shaderpacks/        ← .zip шейдеры
+│   └── shaderpacks-manifest.json
+├── modded/                 ← старый сезон Forge 1.20.1 (legacy)
+│   ├── mods/
+│   └── mods-manifest.json
+├── vanilla/
+│   ├── mods/               ← .jar файлы Fabric 26.2
+│   ├── mods-manifest.json
+│   ├── shaderpacks/        ← .zip шейдеры
+│   └── shaderpacks-manifest.json
+└── launcher/               ← version.json и zip-архивы автообновления
 ```
 
 Манифест не кэшируется (nginx: `no-cache`), `.jar` кэшируются на 1 день.
@@ -90,7 +116,7 @@ src/
 │   ├── Config/ServerConfig.cs       ← адреса серверов, URL манифестов
 │   ├── Models/ServerProfile.cs
 │   └── Services/
-│       ├── LaunchService.cs         ← установка Forge/Fabric, запуск процесса
+│       ├── LaunchService.cs         ← установка NeoForge/Fabric/Forge, запуск процесса
 │       ├── ModSyncService.cs        ← синхронизация модов по манифесту
 │       ├── UpdateCheckService.cs    ← проверка обновлений лаунчера
 │       ├── ServerStatusService.cs   ← пинг серверов
@@ -123,4 +149,4 @@ https://amd.dedyn.io:13377/launcher/version.json
 }
 ```
 
-Лаунчер сравнивает с текущей версией (`UpdateCheckService.CurrentVersion = "1.0.0"`) и показывает зелёный баннер если на сервере версия новее.
+Лаунчер сравнивает с текущей версией (`UpdateCheckService.CurrentVersion = "1.1.0"`) и показывает зелёный баннер если на сервере версия новее.

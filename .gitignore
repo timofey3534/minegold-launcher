@@ -2,6 +2,11 @@
 bin/
 obj/
 publish/
+publish-folder/
+
+# Local installer / update artifacts (distributed via CDN, not git)
+installer/MineGoldSetup.exe
+installer/*.zip
 
 # Visual Studio
 .vs/

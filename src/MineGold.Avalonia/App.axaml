@@ -1,0 +1,181 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="MineGold.Avalonia.App">
+  <Application.Resources>
+    <!-- Стартовые значения dark-gold. ThemeService.Apply перезапишет всё при старте. -->
+    <SolidColorBrush x:Key="BgPrimaryBrush" Color="#111318" />
+    <SolidColorBrush x:Key="BgSecondaryBrush" Color="#0D0E13" />
+    <SolidColorBrush x:Key="BgCardBrush" Color="#1A1C25" />
+    <SolidColorBrush x:Key="BorderDimBrush" Color="#1E2130" />
+    <SolidColorBrush x:Key="BorderMidBrush" Color="#2A2E45" />
+    <SolidColorBrush x:Key="GoldBrush" Color="#D49A18" />
+    <SolidColorBrush x:Key="GoldLightBrush" Color="#E8B840" />
+    <SolidColorBrush x:Key="GoldDimBrush" Color="#241A06" />
+    <SolidColorBrush x:Key="BlueBrush" Color="#3D7ABD" />
+    <SolidColorBrush x:Key="BlueDimBrush" Color="#0E1E33" />
+    <SolidColorBrush x:Key="BlueTextBrush" Color="#B8D8F0" />
+    <SolidColorBrush x:Key="TextPrimaryBrush" Color="#D8DCF0" />
+    <SolidColorBrush x:Key="TextSecondaryBrush" Color="#A0A8C0" />
+    <SolidColorBrush x:Key="TextMutedBrush" Color="#606880" />
+    <SolidColorBrush x:Key="TextDimBrush" Color="#404560" />
+    <SolidColorBrush x:Key="GoldButtonFgBrush" Color="#1A0F00" />
+    <SolidColorBrush x:Key="NavActiveGlowBrush" Color="#12D49A18" />
+    <Color x:Key="NavActiveGlowColor">#28D49A18</Color>
+    <Color x:Key="NavActiveGlowFadeColor">#00D49A18</Color>
+    <Color x:Key="BlueGlowStartColor">#0E3D7ABD</Color>
+    <SolidColorBrush x:Key="GoldBorderAlphaBrush" Color="#55D49A18" />
+    <SolidColorBrush x:Key="BlueBorderAlphaBrush" Color="#553D7ABD" />
+    <SolidColorBrush x:Key="UserPillBgBrush" Color="#181A23" />
+    <SolidColorBrush x:Key="UserPillBorderBrush" Color="#2A2E45" />
+    <SolidColorBrush x:Key="ContentCardBgBrush" Color="#0E1015" />
+    <SolidColorBrush x:Key="OuterBorderBrush" Color="#2A2E45" />
+    <LinearGradientBrush x:Key="WindowBgBrush" StartPoint="0,0" EndPoint="1,1">
+      <GradientStop Offset="0" Color="#111318" />
+      <GradientStop Offset="0.5" Color="#0E1015" />
+      <GradientStop Offset="1" Color="#13151A" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="SidebarBrush" StartPoint="0,0" EndPoint="0,1">
+      <GradientStop Offset="0" Color="#0D0E13" />
+      <GradientStop Offset="1" Color="#0F1015" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="TitleBarBrush" StartPoint="0,0" EndPoint="1,0">
+      <GradientStop Offset="0" Color="#0D0F14" />
+      <GradientStop Offset="0.5" Color="#13151A" />
+      <GradientStop Offset="1" Color="#0D0F14" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="StatusBarBrush" StartPoint="0,0" EndPoint="1,0">
+      <GradientStop Offset="0" Color="#0D0F14" />
+      <GradientStop Offset="0.5" Color="#101217" />
+      <GradientStop Offset="1" Color="#0D0F14" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="GoldGradientBrush" StartPoint="0,0" EndPoint="1,0">
+      <GradientStop Offset="0" Color="#D49A18" />
+      <GradientStop Offset="1" Color="#E8B840" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="GoldGradientVBrush" StartPoint="0,0" EndPoint="0,1">
+      <GradientStop Offset="0" Color="#EAB02E" />
+      <GradientStop Offset="1" Color="#C28806" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="BlueGradientBrush" StartPoint="0,0" EndPoint="1,0">
+      <GradientStop Offset="0" Color="#215EA1" />
+      <GradientStop Offset="1" Color="#3D7ABD" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="BlueGradientVBrush" StartPoint="0,0" EndPoint="0,1">
+      <GradientStop Offset="0" Color="#175497" />
+      <GradientStop Offset="1" Color="#064386" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="CardGoldBrush" StartPoint="0,0" EndPoint="1,1">
+      <GradientStop Offset="0" Color="#1A1C25" />
+      <GradientStop Offset="1" Color="#282623" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="CardBlueBrush" StartPoint="0,0" EndPoint="1,1">
+      <GradientStop Offset="0" Color="#1A1C25" />
+      <GradientStop Offset="1" Color="#1C2331" />
+    </LinearGradientBrush>
+    <RadialGradientBrush x:Key="GoldGlowBrush" Center="0.5,1" GradientOrigin="0.5,1" RadiusX="60%" RadiusY="60%">
+      <GradientStop Offset="0" Color="#30D49A18" />
+      <GradientStop Offset="1" Color="#00D49A18" />
+    </RadialGradientBrush>
+    <RadialGradientBrush x:Key="BlueGlowBrush" Center="0.5,1" GradientOrigin="0.5,1" RadiusX="60%" RadiusY="60%">
+      <GradientStop Offset="0" Color="#283D7ABD" />
+      <GradientStop Offset="1" Color="#003D7ABD" />
+    </RadialGradientBrush>
+  </Application.Resources>
+
+  <Application.Styles>
+    <FluentTheme />
+    <!-- Кнопки в стиле лаунчера -->
+    <Style Selector="Button.gold">
+      <Setter Property="Background" Value="{DynamicResource GoldGradientVBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource GoldButtonFgBrush}" />
+      <Setter Property="CornerRadius" Value="6" />
+      <Setter Property="Padding" Value="14,7" />
+      <Setter Property="Cursor" Value="Hand" />
+      <Setter Property="FontWeight" Value="Medium" />
+    </Style>
+    <Style Selector="Button.goldplay">
+      <Setter Property="Background" Value="{DynamicResource GoldGradientVBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource GoldButtonFgBrush}" />
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="Padding" Value="22,10" />
+      <Setter Property="Cursor" Value="Hand" />
+      <Setter Property="FontWeight" Value="Medium" />
+      <Setter Property="FontSize" Value="13" />
+    </Style>
+    <Style Selector="Button.blueplay">
+      <Setter Property="Background" Value="{DynamicResource BlueGradientVBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource BlueTextBrush}" />
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="Padding" Value="22,10" />
+      <Setter Property="Cursor" Value="Hand" />
+      <Setter Property="FontWeight" Value="Medium" />
+      <Setter Property="FontSize" Value="13" />
+    </Style>
+    <Style Selector="Button.blueoutline">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Foreground" Value="{DynamicResource BlueTextBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource BlueBorderAlphaBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="Padding" Value="16,10" />
+      <Setter Property="Cursor" Value="Hand" />
+    </Style>
+    <Style Selector="Button.nav">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
+      <Setter Property="CornerRadius" Value="6" />
+      <Setter Property="Padding" Value="10,8" />
+      <Setter Property="Cursor" Value="Hand" />
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="HorizontalContentAlignment" Value="Left" />
+      <Setter Property="BorderThickness" Value="0" />
+    </Style>
+    <Style Selector="Button.navactive">
+      <Setter Property="Background" Value="{DynamicResource NavActiveGlowBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource GoldBrush}" />
+      <Setter Property="CornerRadius" Value="6" />
+      <Setter Property="Padding" Value="10,8" />
+      <Setter Property="Cursor" Value="Hand" />
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="HorizontalContentAlignment" Value="Left" />
+      <Setter Property="BorderThickness" Value="0" />
+    </Style>
+    <Style Selector="Button.winctrl">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Foreground" Value="{DynamicResource TextDimBrush}" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Padding" Value="12,4" />
+      <Setter Property="Cursor" Value="Hand" />
+      <Setter Property="FontSize" Value="11" />
+    </Style>
+    <Style Selector="Button.winclose">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Foreground" Value="{DynamicResource TextDimBrush}" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Padding" Value="12,4" />
+      <Setter Property="Cursor" Value="Hand" />
+      <Setter Property="FontSize" Value="11" />
+    </Style>
+    <Style Selector="Button.winclose:pointerover">
+      <Setter Property="Background" Value="#C42B1C" />
+      <Setter Property="Foreground" Value="White" />
+    </Style>
+    <Style Selector="Button:disabled">
+      <Setter Property="Opacity" Value="0.45" />
+    </Style>
+    <!-- Тёмные поля ввода -->
+    <Style Selector="TextBox.dark">
+      <Setter Property="Background" Value="{DynamicResource BgSecondaryBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource BorderMidBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="6" />
+      <Setter Property="Padding" Value="10,8" />
+      <Setter Property="CaretBrush" Value="{DynamicResource GoldBrush}" />
+      <Setter Property="SelectionBrush" Value="{DynamicResource GoldBorderAlphaBrush}" />
+    </Style>
+    <Style Selector="TextBox.mono">
+      <Setter Property="FontFamily" Value="monospace" />
+    </Style>
+  </Application.Styles>
+</Application>

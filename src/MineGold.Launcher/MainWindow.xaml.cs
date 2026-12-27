@@ -36,6 +36,11 @@ public partial class MainWindow : Window
         _launch = new LaunchService(_profile);
 
         _currentPage = ServersPage;
+        VersionLabel.Text = $"v{UpdateCheckService.CurrentVersion}";
+
+        var firstServer = ServerConfig.Servers[0];
+        ServerTitleLabel.Text = firstServer.Name;
+        ServerAddrLabel.Text = $"{firstServer.Host} · {firstServer.Port}";
 
         LoadLogo();
 

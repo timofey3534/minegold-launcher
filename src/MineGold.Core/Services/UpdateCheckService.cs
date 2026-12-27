@@ -1,14 +1,15 @@
 using System.Diagnostics;
+using System.IO.Compression;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
 namespace MineGold.Core.Services;
 
-public record UpdateInfo(string Version, string DownloadUrl, string Changelog);
+public record UpdateInfo(string Version, string DownloadUrl, string Changelog, string? LinuxDownloadUrl = null);
 
 public class UpdateCheckService
 {
-    public const string CurrentVersion = "1.0.4";
+    public const string CurrentVersion = "1.1.0";
 
     private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(8) };
     private static readonly JsonSerializerOptions JsonOpts = new() { PropertyNameCaseInsensitive = true };
@@ -22,7 +23,8 @@ public class UpdateCheckService
             if (info is null) return null;
 
             if (IsNewer(info.Version, CurrentVersion))
-                return new UpdateInfo(info.Version, info.DownloadUrl ?? "", info.Changelog ?? "");
+                return new UpdateInfo(info.Version, info.DownloadUrl ?? "", info.Changelog ?? "",
+                    info.LinuxDownloadUrl);
 
             return null;
         }
@@ -34,8 +36,9 @@ public class UpdateCheckService
 
     /// <summary>
     /// Скачивает zip с новой версией, распаковывает поверх папки установки
-    /// через bat-скрипт (ждёт закрытия текущего процесса), затем перезапускает.
-    /// После вызова приложение должно закрыться.
+    /// и перезапускает. После вызова приложение должно закрыться.
+    /// Windows: через bat-скрипт (ждёт закрытия текущего процесса).
+    /// Linux/macOS: через sh-скрипт. Формат zip одинаковый для всех ОС.
     /// </summary>
     public async Task ApplyUpdateAsync(string downloadUrl, IProgress<int>? progress = null)
     {
@@ -43,8 +46,18 @@ public class UpdateCheckService
         var installDir  = Path.GetDirectoryName(currentExe)!;
         var tempZip     = Path.Combine(Path.GetTempPath(), "MineGoldLauncher_update.zip");
         var tempExtract = Path.Combine(Path.GetTempPath(), "MineGoldLauncher_update");
-        var batPath     = Path.Combine(Path.GetTempPath(), "mg_update.bat");
 
+        await DownloadToFileAsync(downloadUrl, tempZip, progress);
+
+        if (OperatingSystem.IsWindows())
+            ApplyWindowsUpdate(currentExe, installDir, tempZip, tempExtract);
+        else
+            await ApplyUnixUpdateAsync(currentExe, installDir, tempZip, tempExtract);
+    }
+
+    private static async Task DownloadToFileAsync(string downloadUrl, string tempZip,
+        IProgress<int>? progress)
+    {
         // Download
         using var http = new HttpClient();
         using var response = await http.GetAsync(downloadUrl, HttpCompletionOption.ResponseHeadersRead);
@@ -65,6 +78,12 @@ public class UpdateCheckService
                 progress?.Report((int)(downloaded * 100 / total));
         }
         dest.Close();
+    }
+
+    private static void ApplyWindowsUpdate(string currentExe, string installDir,
+        string tempZip, string tempExtract)
+    {
+        var batPath = Path.Combine(Path.GetTempPath(), "mg_update.bat");
 
         // bat: wait for exit → extract zip over install dir → restart → self-delete
         var bat = $"""
@@ -78,12 +97,48 @@ public class UpdateCheckService
             del "%~f0"
             """;
 
-        await File.WriteAllTextAsync(batPath, bat);
+        File.WriteAllText(batPath, bat);
 
         Process.Start(new ProcessStartInfo("cmd.exe", $"/c \"{batPath}\"")
         {
             UseShellExecute = true,
             WindowStyle     = ProcessWindowStyle.Hidden,
+        });
+    }
+
+    private static async Task ApplyUnixUpdateAsync(string currentExe, string installDir,
+        string tempZip, string tempExtract)
+    {
+        // На Linux занятые файлы перезаписывать можно, поэтому распаковываем
+        // сразу через ZipFile (внешний unzip может быть не установлен),
+        // а скрипт только ждёт выхода, чинит +x, перезапускает и чистит.
+        if (Directory.Exists(tempExtract)) Directory.Delete(tempExtract, true);
+        ZipFile.ExtractToDirectory(tempZip, tempExtract);
+        foreach (var file in Directory.GetFiles(tempExtract, "*", SearchOption.AllDirectories))
+        {
+            var rel  = Path.GetRelativePath(tempExtract, file);
+            var dest = Path.Combine(installDir, rel);
+            Directory.CreateDirectory(Path.GetDirectoryName(dest)!);
+            File.Copy(file, dest, overwrite: true);
+        }
+
+        // sh: wait for exit → chmod +x → restart → cleanup → self-delete
+        var scriptPath = Path.Combine(Path.GetTempPath(), "mg_update.sh");
+        var script = $"""
+            #!/bin/sh
+            sleep 2
+            rm -rf "{tempExtract}"
+            rm -f "{tempZip}"
+            chmod +x "{currentExe}"
+            "{currentExe}" &
+            rm -- "$0"
+            """;
+
+        await File.WriteAllTextAsync(scriptPath, script);
+        Process.Start(new ProcessStartInfo("sh", $"\"{scriptPath}\"")
+        {
+            UseShellExecute = false,
+            CreateNoWindow = true,
         });
     }
 
@@ -98,6 +153,7 @@ public class UpdateCheckService
     {
         [JsonPropertyName("version")] public string Version { get; set; } = "";
         [JsonPropertyName("downloadUrl")] public string? DownloadUrl { get; set; }
+        [JsonPropertyName("downloadUrlLinux")] public string? LinuxDownloadUrl { get; set; }
         [JsonPropertyName("changelog")] public string? Changelog { get; set; }
     }
 }

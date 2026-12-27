@@ -7,16 +7,16 @@
     Путь к папке с .jar файлами. По умолчанию — папка рядом со скриптом.
 
 .PARAMETER Server
-    modded | vanilla  (default: modded)
+    neoforge | vanilla | modded  (default: neoforge)
 
 .EXAMPLE
-    .\upload-mods.ps1
+    .\upload-mods.ps1 -ModsDir "C:\Dev\MineGold_Client\mods" -Server neoforge
     .\upload-mods.ps1 -ModsDir "C:\Downloads\mods (184210 08.06.2026)"
     .\upload-mods.ps1 -ModsDir "C:\mods" -Server vanilla
 #>
 param(
     [string]$ModsDir   = "",
-    [string]$Server    = "modded"
+    [string]$Server    = "neoforge"
 )
 
 Set-StrictMode -Version Latest

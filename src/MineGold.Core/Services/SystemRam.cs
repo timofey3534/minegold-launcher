@@ -5,9 +5,10 @@ public static class SystemRam
     /// <summary>Total physical RAM in MB, rounded down to nearest 512 MB.</summary>
     public static readonly int TotalMb = DetectTotalMb();
 
-    /// <summary>Sensible default: half of total RAM, min 2 GB, max 16 GB.</summary>
+    /// <summary>Sensible default: half of total RAM, min 2 GB, max 8 GB.
+    /// More heap is not better: oversized Xmx starves native memory and GC.</summary>
     public static readonly int DefaultMb = Math.Clamp(
-        RoundTo512(TotalMb / 2), 2048, 16384);
+        RoundTo512(TotalMb / 2), 2048, 8192);
 
     private static int DetectTotalMb()
     {

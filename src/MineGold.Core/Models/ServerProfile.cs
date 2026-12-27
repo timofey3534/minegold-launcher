@@ -17,6 +17,7 @@ public class ServerProfile
     public string? ShaderManifestUrl { get; init; }
     public string? ShadersDirectory { get; init; }
     public string? ForgeVersion { get; init; }
+    public string? NeoForgeVersion { get; init; }
     public string? FabricVersion { get; init; }
 }
 

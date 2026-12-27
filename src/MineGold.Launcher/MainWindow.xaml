@@ -236,10 +236,10 @@
                                     </Ellipse>
                                     <!-- Name + address -->
                                     <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                        <TextBlock Text="MineGold Server"
+                                        <TextBlock x:Name="ServerTitleLabel" Text="MineGold Server"
                                                    FontSize="11" FontWeight="SemiBold"
                                                    Foreground="{DynamicResource TextSecondaryBrush}"/>
-                                        <TextBlock Text="107.161.154.161 · 25579"
+                                        <TextBlock x:Name="ServerAddrLabel" Text="minegold.myserver.best · 20001"
                                                    FontSize="9" Foreground="{DynamicResource TextDimBrush}"/>
                                     </StackPanel>
                                     <!-- Online -->
@@ -277,7 +277,7 @@
                                                 <StackPanel VerticalAlignment="Center">
                                                     <TextBlock Text="Modded" FontSize="12" FontWeight="SemiBold"
                                                                Foreground="{DynamicResource GoldLightBrush}"/>
-                                                    <TextBlock Text="Forge 1.20.1 · 119 модов"
+                                                    <TextBlock Text="NeoForge 1.21.1 · 197 модов"
                                                                FontSize="9" Foreground="{DynamicResource TextMutedBrush}"/>
                                                 </StackPanel>
                                             </StackPanel>
@@ -321,22 +321,22 @@
                                         <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
                                             <Border Background="{DynamicResource GoldDimBrush}" BorderBrush="{DynamicResource GoldBorderAlphaBrush}" BorderThickness="1"
                                                     CornerRadius="4" Padding="7,2" Margin="0,0,8,0">
-                                                <TextBlock Text="FORGE 1.20.1" FontSize="9" FontWeight="Bold"
+                                                <TextBlock Text="NEOFORGE 1.21.1" FontSize="9" FontWeight="Bold"
                                                            Foreground="{DynamicResource GoldBrush}" FontFamily="Segoe UI"/>
                                             </Border>
-                                            <TextBlock Text="119 модов · ~350 МБ" FontSize="9"
+                                            <TextBlock Text="197 модов · ~583 МБ" FontSize="9"
                                                        Foreground="{DynamicResource TextDimBrush}" VerticalAlignment="Center"/>
                                         </StackPanel>
                                         <WrapPanel Margin="0,0,0,10">
-                                            <Border Style="{StaticResource ModChip}"><TextBlock Text="Create"         FontSize="9" Foreground="#454A62" FontFamily="Segoe UI"/></Border>
-                                            <Border Style="{StaticResource ModChip}"><TextBlock Text="TaCZ"           FontSize="9" Foreground="#454A62" FontFamily="Segoe UI"/></Border>
-                                            <Border Style="{StaticResource ModChip}"><TextBlock Text="Mekanism"       FontSize="9" Foreground="#454A62" FontFamily="Segoe UI"/></Border>
-                                            <Border Style="{StaticResource ModChip}"><TextBlock Text="The Hordes"     FontSize="9" Foreground="#454A62" FontFamily="Segoe UI"/></Border>
-                                            <Border Style="{StaticResource ModChip}"><TextBlock Text="Steam Rails"    FontSize="9" Foreground="#454A62" FontFamily="Segoe UI"/></Border>
-                                            <Border Style="{StaticResource ModChip}"><TextBlock Text="Zombie Survival" FontSize="9" Foreground="#454A62" FontFamily="Segoe UI"/></Border>
-                                            <Border Style="{StaticResource ModChip}"><TextBlock Text="+113"           FontSize="9" Foreground="#2A2E40" FontFamily="Segoe UI"/></Border>
+                                            <Border Style="{StaticResource ModChip}"><TextBlock Text="Create"       FontSize="9" Foreground="#454A62" FontFamily="Segoe UI"/></Border>
+                                            <Border Style="{StaticResource ModChip}"><TextBlock Text="Aeronautics"  FontSize="9" Foreground="#454A62" FontFamily="Segoe UI"/></Border>
+                                            <Border Style="{StaticResource ModChip}"><TextBlock Text="Ice and Fire" FontSize="9" Foreground="#454A62" FontFamily="Segoe UI"/></Border>
+                                            <Border Style="{StaticResource ModChip}"><TextBlock Text="Cataclysm"    FontSize="9" Foreground="#454A62" FontFamily="Segoe UI"/></Border>
+                                            <Border Style="{StaticResource ModChip}"><TextBlock Text="FTB Quests"   FontSize="9" Foreground="#454A62" FontFamily="Segoe UI"/></Border>
+                                            <Border Style="{StaticResource ModChip}"><TextBlock Text="Sodium"       FontSize="9" Foreground="#454A62" FontFamily="Segoe UI"/></Border>
+                                            <Border Style="{StaticResource ModChip}"><TextBlock Text="+191"         FontSize="9" Foreground="#2A2E40" FontFamily="Segoe UI"/></Border>
                                         </WrapPanel>
-                                        <TextBlock Text="Зомби-апокалипсис, индустрия, выживание и декор. Моды синхронизируются с CDN-сервера автоматически перед каждым запуском."
+                                        <TextBlock Text="Новый сезон: Create и Aeronautics, драконы Ice and Fire, Cataclysm, FTB Quests и ещё 190+ модов. Моды и шейдеры синхронизируются с CDN-сервера автоматически перед каждым запуском."
                                                    FontSize="11" Foreground="{DynamicResource TextMutedBrush}"
                                                    TextWrapping="Wrap" LineHeight="18" Margin="0,0,0,14"/>
                                         <Button x:Name="ModdedPlayBtn" Style="{StaticResource GoldPlayButton}"
@@ -582,7 +582,7 @@
                     <TextBlock x:Name="SyncCountLabel" Grid.Column="3" FontSize="11"
                                Foreground="{DynamicResource TextDimBrush}"
                                VerticalAlignment="Center" Margin="0,0,14,0" Visibility="Collapsed"/>
-                    <TextBlock Grid.Column="4" Text="v1.0.4" FontSize="10"
+                    <TextBlock x:Name="VersionLabel" Grid.Column="4" Text="v1.0.5" FontSize="10"
                                Foreground="#252932" VerticalAlignment="Center"/>
                 </Grid>
             </Border>
