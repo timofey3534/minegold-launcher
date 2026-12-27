@@ -239,7 +239,7 @@
                                         <TextBlock x:Name="ServerTitleLabel" Text="MineGold Server"
                                                    FontSize="11" FontWeight="SemiBold"
                                                    Foreground="{DynamicResource TextSecondaryBrush}"/>
-                                        <TextBlock x:Name="ServerAddrLabel" Text="minegold.myserver.best · 20001"
+                                        <TextBlock x:Name="ServerAddrLabel" Text="minegold.myserver.best"
                                                    FontSize="9" Foreground="{DynamicResource TextDimBrush}"/>
                                     </StackPanel>
                                     <!-- Online -->

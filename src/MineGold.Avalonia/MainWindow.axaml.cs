@@ -49,7 +49,7 @@ public partial class MainWindow : Window
         VersionLabel.Text = $"v{UpdateCheckService.CurrentVersion}";
         var s0 = ServerConfig.Servers[0];
         ServerTitleLabel.Text = s0.Name;
-        ServerAddrLabel.Text = $"{s0.Host} · {s0.Port}";
+        ServerAddrLabel.Text = s0.Host;
 
         Opened += OnOpened;
     }

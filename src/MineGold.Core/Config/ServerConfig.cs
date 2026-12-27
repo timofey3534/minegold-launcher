@@ -15,7 +15,7 @@ public static class ServerConfig
             Name = "MineGold Modded",
             Description = "NeoForge 1.21.1 · 197 модов",
             Host = "minegold.myserver.best",
-            Port = 20001,
+            Port = 25565,
             MinecraftVersion = "1.21.1",
             Type = ServerType.Modded,
             NeoForgeVersion = "21.1.268",

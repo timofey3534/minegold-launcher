@@ -40,7 +40,7 @@ public partial class MainWindow : Window
 
         var firstServer = ServerConfig.Servers[0];
         ServerTitleLabel.Text = firstServer.Name;
-        ServerAddrLabel.Text = $"{firstServer.Host} · {firstServer.Port}";
+        ServerAddrLabel.Text = firstServer.Host;
 
         LoadLogo();
 
