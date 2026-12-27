@@ -149,4 +149,4 @@ https://amd.dedyn.io:13377/launcher/version.json
 }
 ```
 
-Лаунчер сравнивает с текущей версией (`UpdateCheckService.CurrentVersion = "1.1.0"`) и показывает зелёный баннер если на сервере версия новее.
+Лаунчер сравнивает с текущей версией (`UpdateCheckService.CurrentVersion = "1.1.1"`) и показывает зелёный баннер если на сервере версия новее.

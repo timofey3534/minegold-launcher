@@ -9,7 +9,7 @@ public record UpdateInfo(string Version, string DownloadUrl, string Changelog, s
 
 public class UpdateCheckService
 {
-    public const string CurrentVersion = "1.1.0";
+    public const string CurrentVersion = "1.1.1";
 
     private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(8) };
     private static readonly JsonSerializerOptions JsonOpts = new() { PropertyNameCaseInsensitive = true };
@@ -83,25 +83,41 @@ public class UpdateCheckService
     private static void ApplyWindowsUpdate(string currentExe, string installDir,
         string tempZip, string tempExtract)
     {
-        var batPath = Path.Combine(Path.GetTempPath(), "mg_update.bat");
+        // PowerShell script (UTF-8 with BOM) instead of a .bat: cmd.exe mangles
+        // non-ASCII paths (e.g. Cyrillic Windows usernames) in batch files, while
+        // PowerShell receives Unicode paths safely via -File.
+        var scriptPath = Path.Combine(Path.GetTempPath(), "mg_update.ps1");
+        var pid = Environment.ProcessId;
 
-        // bat: wait for exit → extract zip over install dir → restart → self-delete
-        var bat = $"""
-            @echo off
-            timeout /t 2 /nobreak >nul
-            powershell -NoProfile -Command "Expand-Archive -Path '{tempZip}' -DestinationPath '{tempExtract}' -Force"
-            xcopy /e /y /i "{tempExtract}\*" "{installDir}\"
-            rmdir /s /q "{tempExtract}"
-            del "{tempZip}"
-            start "" "{currentExe}"
-            del "%~f0"
+        static string Q(string s) => s.Replace("'", "''");
+        var errorLog = Path.Combine(Path.GetTempPath(), "mg_update_error.log");
+        var script = $$"""
+            $ErrorActionPreference = 'Stop'
+            try {
+                try { Wait-Process -Id {{pid}} -Timeout 20 -ErrorAction SilentlyContinue } catch { }
+                Start-Sleep -Milliseconds 500
+                if (Test-Path -LiteralPath '{{Q(tempExtract)}}') { Remove-Item -LiteralPath '{{Q(tempExtract)}}' -Recurse -Force }
+                Add-Type -AssemblyName System.IO.Compression.FileSystem
+                [System.IO.Compression.ZipFile]::ExtractToDirectory('{{Q(tempZip)}}', '{{Q(tempExtract)}}')
+                Get-ChildItem -LiteralPath '{{Q(tempExtract)}}' -Force | ForEach-Object {
+                    Copy-Item -LiteralPath $_.FullName -Destination '{{Q(installDir)}}' -Recurse -Force
+                }
+                Remove-Item -LiteralPath '{{Q(tempExtract)}}' -Recurse -Force
+                Remove-Item -LiteralPath '{{Q(tempZip)}}' -Force
+                Start-Process -FilePath '{{Q(currentExe)}}'
+            } catch {
+                $_ | Out-String | Set-Content -LiteralPath '{{Q(errorLog)}}' -Encoding UTF8
+            }
+            Remove-Item -LiteralPath $PSCommandPath -Force -ErrorAction SilentlyContinue
             """;
 
-        File.WriteAllText(batPath, bat);
+        File.WriteAllText(scriptPath, script, new System.Text.UTF8Encoding(encoderShouldEmitUTF8Identifier: true));
 
-        Process.Start(new ProcessStartInfo("cmd.exe", $"/c \"{batPath}\"")
+        Process.Start(new ProcessStartInfo("powershell.exe",
+            $"-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File \"{scriptPath}\"")
         {
-            UseShellExecute = true,
+            UseShellExecute = false,
+            CreateNoWindow  = true,
             WindowStyle     = ProcessWindowStyle.Hidden,
         });
     }
