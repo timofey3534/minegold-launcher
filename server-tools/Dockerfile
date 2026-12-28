@@ -8,7 +8,7 @@ COPY mod-updater.py .
 
 # Создаём папки для данных
 RUN mkdir -p /data/vanilla/mods /data/vanilla/shaderpacks \
-             /data/neoforge/mods /data/neoforge/shaderpacks \
+             /data/neoforge/mods /data/neoforge/shaderpacks /data/neoforge/configs \
              /data/modded/mods
 
 # Записываем cron-задачу (будет переопределена через CRON_SCHEDULE если нужно)

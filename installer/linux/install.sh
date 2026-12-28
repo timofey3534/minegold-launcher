@@ -2,7 +2,7 @@
 # MineGold Launcher — установка на Arch Linux (и другие дистрибутивы).
 # Использование: sh install.sh   (попросит sudo-пароль для /opt)
 set -e
-URL="https://amd.dedyn.io:13377/launcher/MineGoldLauncher-1.1.2-linux-x64.zip"
+URL="https://amd.dedyn.io:13377/launcher/MineGoldLauncher-1.1.3-linux-x64.zip"
 DST="/opt/minegold-launcher"
 
 echo "==> Проверка зависимостей..."

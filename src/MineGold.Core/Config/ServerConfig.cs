@@ -13,7 +13,7 @@ public static class ServerConfig
         {
             Id = "neoforge",
             Name = "MineGold Modded",
-            Description = "NeoForge 1.21.1 · 197 модов",
+            Description = "NeoForge 1.21.1 · 198 модов",
             Host = "minegold.myserver.best",
             Port = 25565,
             MinecraftVersion = "1.21.1",
@@ -23,6 +23,8 @@ public static class ServerConfig
             ModsDirectory = Path.Combine(AppData, "game", "neoforge", "mods"),
             ShaderManifestUrl = "https://amd.dedyn.io:13377/neoforge/shaderpacks-manifest.json",
             ShadersDirectory = Path.Combine(AppData, "game", "neoforge", "shaderpacks"),
+            ConfigManifestUrl = "https://amd.dedyn.io:13377/neoforge/configs-manifest.json",
+            ConfigsDirectory = Path.Combine(AppData, "game", "neoforge", "config"),
         },
         new ServerProfile
         {

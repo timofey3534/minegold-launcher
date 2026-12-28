@@ -180,7 +180,7 @@
                         <TextBlock Text="⚙" FontSize="18" Foreground="{DynamicResource GoldBrush}" Margin="0,0,10,0" />
                         <StackPanel>
                           <TextBlock Text="Modded" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource GoldLightBrush}" />
-                          <TextBlock Text="NeoForge 1.21.1 · 197 модов" FontSize="9" Foreground="{DynamicResource TextMutedBrush}" />
+                          <TextBlock Text="NeoForge 1.21.1 · 198 модов" FontSize="9" Foreground="{DynamicResource TextMutedBrush}" />
                         </StackPanel>
                       </StackPanel>
                     </Border>
@@ -214,7 +214,7 @@
                               BorderThickness="1" CornerRadius="4" Padding="7,2" Margin="0,0,8,0">
                         <TextBlock Text="NEOFORGE 1.21.1" FontSize="9" FontWeight="Bold" Foreground="{DynamicResource GoldBrush}" />
                       </Border>
-                      <TextBlock Text="197 модов · ~583 МБ" FontSize="9"
+                      <TextBlock Text="198 модов · ~600 МБ" FontSize="9"
                                  Foreground="{DynamicResource TextDimBrush}" VerticalAlignment="Center" />
                     </StackPanel>
                     <WrapPanel Orientation="Horizontal" Margin="0,0,0,10">
@@ -224,7 +224,7 @@
                       <Border CornerRadius="4" Padding="7,3" Margin="0,0,6,6" Background="#20242E" BorderBrush="{DynamicResource BorderDimBrush}" BorderThickness="1"><TextBlock Text="Cataclysm" FontSize="11" Foreground="#7E86A0" /></Border>
                       <Border CornerRadius="4" Padding="7,3" Margin="0,0,6,6" Background="#20242E" BorderBrush="{DynamicResource BorderDimBrush}" BorderThickness="1"><TextBlock Text="FTB Quests" FontSize="11" Foreground="#7E86A0" /></Border>
                       <Border CornerRadius="4" Padding="7,3" Margin="0,0,6,6" Background="#20242E" BorderBrush="{DynamicResource BorderDimBrush}" BorderThickness="1"><TextBlock Text="Sodium" FontSize="11" Foreground="#7E86A0" /></Border>
-                      <Border CornerRadius="4" Padding="7,3" Margin="0,0,6,6" Background="#2A2E40"><TextBlock Text="+191" FontSize="11" Foreground="#A0A8C0" /></Border>
+                      <Border CornerRadius="4" Padding="7,3" Margin="0,0,6,6" Background="#2A2E40"><TextBlock Text="+192" FontSize="11" Foreground="#A0A8C0" /></Border>
                     </WrapPanel>
                     <TextBlock FontSize="11" Foreground="{DynamicResource TextMutedBrush}"
                                TextWrapping="Wrap" LineHeight="18" Margin="0,0,0,14"

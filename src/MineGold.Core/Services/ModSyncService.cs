@@ -22,6 +22,7 @@ public class ModSyncService
     {
         ManifestResult? modsResult    = null;
         ManifestResult? shadersResult = null;
+        ManifestResult? configsResult = null;
 
         if (profile.ModManifestUrl != null && profile.ModsDirectory != null)
             modsResult = await FetchManifest(profile.ModManifestUrl, profile.ModsDirectory, ct);
@@ -29,14 +30,19 @@ public class ModSyncService
         if (profile.ShaderManifestUrl != null && profile.ShadersDirectory != null)
             shadersResult = await FetchManifest(profile.ShaderManifestUrl, profile.ShadersDirectory, ct);
 
+        if (profile.ConfigManifestUrl != null && profile.ConfigsDirectory != null)
+            configsResult = await FetchManifest(profile.ConfigManifestUrl, profile.ConfigsDirectory, ct);
+
         // If nothing changed on the server, exit immediately — no downloads
         if ((modsResult is null || !modsResult.Changed) &&
-            (shadersResult is null || !shadersResult.Changed))
+            (shadersResult is null || !shadersResult.Changed) &&
+            (configsResult is null || !configsResult.Changed))
             return;
 
         int total = 0;
         if (modsResult?.Changed == true)    total += modsResult.Entries.Count;
         if (shadersResult?.Changed == true) total += shadersResult.Entries.Count;
+        if (configsResult?.Changed == true) total += configsResult.Entries.Count;
 
         int done = 0;
 
@@ -52,6 +58,15 @@ public class ModSyncService
             await SyncFiles(shadersResult.Entries, profile.ShadersDirectory, "*.zip",
                 done, total, progress, ct);
             WriteEtag(profile.ShadersDirectory, shadersResult.Fingerprint);
+        }
+
+        if (configsResult?.Changed == true && profile.ConfigsDirectory != null)
+        {
+            // Configs are merged, never deleted: only files listed in the manifest
+            // are overwritten, the rest of the user's config folder stays untouched.
+            await SyncFiles(configsResult.Entries, profile.ConfigsDirectory, "*",
+                done, total, progress, ct, deleteObsolete: false);
+            WriteEtag(profile.ConfigsDirectory, configsResult.Fingerprint);
         }
     }
 
@@ -83,20 +98,24 @@ public class ModSyncService
     private static async Task<int> SyncFiles(
         List<ModEntry> entries, string dir, string pattern,
         int startDone, int total,
-        IProgress<SyncProgress> progress, CancellationToken ct)
+        IProgress<SyncProgress> progress, CancellationToken ct,
+        bool deleteObsolete = true)
     {
         Directory.CreateDirectory(dir);
         var remote = entries.ToDictionary(e => e.Filename, StringComparer.OrdinalIgnoreCase);
 
-        // Delete obsolete local files
-        foreach (var local in Directory.GetFiles(dir, pattern))
-            if (!remote.ContainsKey(Path.GetFileName(local)))
-                File.Delete(local);
+        // Delete obsolete local files (mods/shaders only; configs are merged)
+        if (deleteObsolete)
+        {
+            foreach (var local in Directory.GetFiles(dir, pattern))
+                if (!remote.ContainsKey(Path.GetFileName(local)))
+                    File.Delete(local);
+        }
 
         // Which files actually need downloading (missing or MD5 mismatch)
         var toDownload = entries.Where(e =>
         {
-            var dest = Path.Combine(dir, e.Filename);
+            var dest = ResolveDestination(dir, e.Filename);
             return !File.Exists(dest) || Md5OfFile(dest) != e.Md5;
         }).ToHashSet();
 
@@ -116,8 +135,11 @@ public class ModSyncService
                 ct.ThrowIfCancellationRequested();
                 progress.Report(new(downloaded, total, entry.Filename));
 
-                var dest  = Path.Combine(dir, entry.Filename);
+                var dest  = ResolveDestination(dir, entry.Filename);
                 var bytes = await Http.GetByteArrayAsync(entry.Url, ct);
+                var parent = Path.GetDirectoryName(dest);
+                if (!string.IsNullOrEmpty(parent))
+                    Directory.CreateDirectory(parent);
                 await File.WriteAllBytesAsync(dest, bytes, ct);
 
                 int d = Interlocked.Increment(ref downloaded);
@@ -128,6 +150,15 @@ public class ModSyncService
 
         await Task.WhenAll(tasks);
         return downloaded;
+    }
+
+    private static string ResolveDestination(string dir, string filename)
+    {
+        var root = Path.GetFullPath(dir).TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar;
+        var full = Path.GetFullPath(Path.Combine(dir, filename));
+        if (!full.StartsWith(root, StringComparison.OrdinalIgnoreCase))
+            throw new InvalidOperationException($"Недопустимый путь в манифесте: {filename}");
+        return full;
     }
 
     private static string? ExtractUpdatedAt(string json)

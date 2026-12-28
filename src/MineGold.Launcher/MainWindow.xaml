@@ -277,7 +277,7 @@
                                                 <StackPanel VerticalAlignment="Center">
                                                     <TextBlock Text="Modded" FontSize="12" FontWeight="SemiBold"
                                                                Foreground="{DynamicResource GoldLightBrush}"/>
-                                                    <TextBlock Text="NeoForge 1.21.1 · 197 модов"
+                                                    <TextBlock Text="NeoForge 1.21.1 · 198 модов"
                                                                FontSize="9" Foreground="{DynamicResource TextMutedBrush}"/>
                                                 </StackPanel>
                                             </StackPanel>
@@ -324,7 +324,7 @@
                                                 <TextBlock Text="NEOFORGE 1.21.1" FontSize="9" FontWeight="Bold"
                                                            Foreground="{DynamicResource GoldBrush}" FontFamily="Segoe UI"/>
                                             </Border>
-                                            <TextBlock Text="197 модов · ~583 МБ" FontSize="9"
+                                            <TextBlock Text="198 модов · ~600 МБ" FontSize="9"
                                                        Foreground="{DynamicResource TextDimBrush}" VerticalAlignment="Center"/>
                                         </StackPanel>
                                         <WrapPanel Margin="0,0,0,10">
@@ -334,7 +334,7 @@
                                             <Border Style="{StaticResource ModChip}"><TextBlock Text="Cataclysm"    FontSize="9" Foreground="#454A62" FontFamily="Segoe UI"/></Border>
                                             <Border Style="{StaticResource ModChip}"><TextBlock Text="FTB Quests"   FontSize="9" Foreground="#454A62" FontFamily="Segoe UI"/></Border>
                                             <Border Style="{StaticResource ModChip}"><TextBlock Text="Sodium"       FontSize="9" Foreground="#454A62" FontFamily="Segoe UI"/></Border>
-                                            <Border Style="{StaticResource ModChip}"><TextBlock Text="+191"         FontSize="9" Foreground="#2A2E40" FontFamily="Segoe UI"/></Border>
+                                            <Border Style="{StaticResource ModChip}"><TextBlock Text="+192"         FontSize="9" Foreground="#2A2E40" FontFamily="Segoe UI"/></Border>
                                         </WrapPanel>
                                         <TextBlock Text="Новый сезон: Create и Aeronautics, драконы Ice and Fire, Cataclysm, FTB Quests и ещё 190+ модов. Моды и шейдеры синхронизируются с CDN-сервера автоматически перед каждым запуском."
                                                    FontSize="11" Foreground="{DynamicResource TextMutedBrush}"

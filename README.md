@@ -89,10 +89,12 @@ $env:MINEGOLD_SSH_PASS = "пароль"
 ```
 https://amd.dedyn.io:13377/
 ├── neoforge/
-│   ├── mods/               ← .jar файлы NeoForge 1.21.1 (197 модов)
+│   ├── mods/               ← .jar файлы NeoForge 1.21.1 (198 модов)
 │   ├── mods-manifest.json  ← { "files": [{ filename, url, md5, size }] }
 │   ├── shaderpacks/        ← .zip шейдеры
-│   └── shaderpacks-manifest.json
+│   ├── shaderpacks-manifest.json
+│   ├── configs/            ← серверные конфиги (синхронизируются поверх, без удаления)
+│   └── configs-manifest.json
 ├── modded/                 ← старый сезон Forge 1.20.1 (legacy)
 │   ├── mods/
 │   └── mods-manifest.json
@@ -149,4 +151,4 @@ https://amd.dedyn.io:13377/launcher/version.json
 }
 ```
 
-Лаунчер сравнивает с текущей версией (`UpdateCheckService.CurrentVersion = "1.1.2"`) и показывает зелёный баннер если на сервере версия новее.
+Лаунчер сравнивает с текущей версией (`UpdateCheckService.CurrentVersion = "1.1.3"`) и показывает зелёный баннер если на сервере версия новее.
